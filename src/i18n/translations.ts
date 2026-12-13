@@ -33,11 +33,6 @@ export interface ProjectCopy {
   role: string;
 }
 
-export interface StackGroupCopy {
-  title: string;
-  blurb: string;
-}
-
 export interface ProcessStepCopy {
   title: string;
   description: string;
@@ -49,7 +44,6 @@ export interface TranslationSchema {
     solutions: string;
     work: string;
     venture: string;
-    stack: string;
     about: string;
     letsTalk: string;
     menu: string;
@@ -132,13 +126,6 @@ export interface TranslationSchema {
     processLabel: string;
     steps: Record<string, ProcessStepCopy>;
   };
-  stack: {
-    eyebrow: string;
-    titleMain: string;
-    titleHighlight: string;
-    subtitle: string;
-    groups: Record<string, StackGroupCopy>;
-  };
   about: {
     badge: string;
     titleLine1: string;
@@ -209,7 +196,6 @@ const it: TranslationSchema = {
     solutions: 'Cosa risolvo',
     work: 'Progetti',
     venture: 'VibesOut',
-    stack: 'Stack',
     about: 'Chi sono',
     letsTalk: 'Parliamone',
     menu: 'Navigazione',
@@ -222,14 +208,14 @@ const it: TranslationSchema = {
     line3: '& PROBLEM SOLVER',
     subtext:
       'Tu hai un problema. Io lo traduco in codice che funziona: piattaforme web, gestionali su misura, call center digitali e automazioni AI. Dal database al deploy, un solo interlocutore — e tempi che si misurano in settimane, non in trimestri.',
-    rotatingPrefix: 'Oggi traduco in codice',
+    rotatingPrefix: 'Creo da zero',
     rotatingWords: [
-      'piattaforme web complete',
-      'gestionali su misura',
-      'automazioni AI',
-      'web app & prodotti digitali',
-      'call center digitali',
-      'migrazioni e infrastrutture',
+      'qualsiasi prodotto digitale',
+      'video, reel & motion graphics',
+      'grafiche & brand identity',
+      'piattaforme, siti & app',
+      'automazioni & agenti AI',
+      'firmware per hardware & IoT',
     ],
     ctaPrimary: 'Raccontami il problema',
     ctaSecondary: 'Vedi cosa costruisco',
@@ -242,18 +228,18 @@ const it: TranslationSchema = {
   },
 
   marquee: [
-    'NEXT.JS',
-    'REACT',
-    'TYPESCRIPT',
-    'NODE.JS',
-    'POSTGRESQL',
-    'MONGODB',
-    'CLOUDFLARE',
-    'AI AGENTS',
-    'CLAUDE CODE',
-    'DEPLOY & DEVOPS',
-    'MOTION',
-    'FULL-STACK',
+    'PIATTAFORME WEB',
+    'E-COMMERCE',
+    'SITI & LANDING PAGE',
+    'VIDEO & REELS',
+    'MOTION GRAPHICS',
+    'GRAFICHE & LOGO',
+    'AUTOMAZIONI AI',
+    'APP & PRODOTTI DIGITALI',
+    'DOTTORDIFONZA.COM',
+    'TROPICALONTOUR.COM',
+    'BRAND & VISUAL',
+    'WEB APP',
   ],
 
   problems: {
@@ -417,12 +403,19 @@ const it: TranslationSchema = {
           'Migrazioni senza downtime, server configurati come si deve, DNS, CDN e pipeline automatiche. Specializzato sull’ecosistema Cloudflare.',
         bullets: ['Cloudflare Pages & Workers', 'Migrazioni e DNS', 'CI/CD e staging', 'Backup e monitoraggio'],
       },
-      motion: {
-        title: 'Brand, Video & Lancio Web',
-        category: 'Pacchetto All-In-One',
+      firmware: {
+        title: 'Firmware & Hardware',
+        category: 'Embedded & IoT',
         description:
-          'Coordino direttamente studi partner di fotografia, videomaking e grafica per offrirti un lancio completo: logo, video promozionale e piattaforma web con un unico referente, senza impazzire a gestire agenzie separate.',
-        bullets: ['Logo e identità visiva', 'Video promo e shooting foto', 'Sviluppo piattaforma web', 'Unico referente di progetto'],
+          'Sviluppo firmware su misura per microcontrollori, dispositivi connessi e sistemi embedded: dal codice low-level alla comunicazione con app e cloud.',
+        bullets: ['ESP32 / Arduino / C++', 'Sensori & protocolli IoT', 'Integrazione App & Cloud', 'Prototipazione hardware'],
+      },
+      motion: {
+        title: 'Video, Motion & Grafiche',
+        category: 'Produzione Creativa 360°',
+        description:
+          'Realizzo direttamente video promozionali, reel, motion graphics, loghi e grafiche coordinate. Tutto ciò che è digitale — visivo o tecnico — esce dalle mie mani.',
+        bullets: ['Video promo & Reels', 'Motion graphics & 3D', 'Logo & grafiche brand', 'Direzione creativa'],
       },
     },
     footnote: 'Il tuo caso non rientra in nessuna di queste caselle?',
@@ -490,6 +483,20 @@ const it: TranslationSchema = {
         solution:
           'Un nuovo paradigma tra diario intimo e interazione sociale. Nessun dettaglio o anticipazione tecnica fino al lancio ufficiale.',
         role: 'Founder & Full-Stack Engineer',
+      },
+      dottordifonza: {
+        title: 'DOTTOR DIFONZA',
+        category: 'Sito Web & Piattaforma',
+        badge: 'Prodotto live',
+        subtitle:
+          'Il sito del DFD Studio: fitness, longevity e wellness. Percorsi di allenamento, Educazione alimentare e booking consulenze, con app di coaching integrata.',
+        overview:
+          'Una piattaforma web completa per uno studio professionale: presentazione dei pacchetti, prenotazione consulenze, blog, pubblicazioni scientifiche e area contatti — con un’identità visiva pulita e orientata alla conversione.',
+        challenge:
+          'Tradurre un servizio umano e scientifico — allenamento, nutrizione, longevity — in un’esperienza web credibile, elegante e facile da prenotare.',
+        solution:
+          'Sito veloce e responsive con struttura orientata alla fiducia: pacchetti chiari, recensioni reali integrate, CTA di booking ovunque e contenuti editoriali che rafforzano l’autorevolezza.',
+        role: 'Full-Stack Developer · Design & Sviluppo',
       },
     },
   },
@@ -567,46 +574,6 @@ const it: TranslationSchema = {
         description:
           'Messa online, dominio, monitoraggio e documentazione. Più un periodo di assistenza per assestare tutto.',
         duration: 'Go live',
-      },
-    },
-  },
-
-  stack: {
-    eyebrow: 'Competenze',
-    titleMain: 'LO',
-    titleHighlight: 'STACK',
-    subtitle:
-      'Full-stack vero: scrivo l’interfaccia, l’API, il database, l’automazione AI e poi metto tutto online. Senza passare la palla a nessuno.',
-    groups: {
-      frontend: {
-        title: 'Frontend',
-        blurb:
-          'Interfacce veloci, accessibili e curate nel dettaglio. Next.js e React sono il mio terreno di casa.',
-      },
-      backend: {
-        title: 'Backend & API',
-        blurb:
-          'API solide, autenticazione, pagamenti, webhook e integrazioni con i sistemi che usi già.',
-      },
-      database: {
-        title: 'Database',
-        blurb:
-          'Relazionali o documentali, non fa differenza: modellazione, query, indici, migrazioni e dati che restano coerenti.',
-      },
-      infra: {
-        title: 'Deploy & infrastruttura',
-        blurb:
-          'Particolarmente ferrato su Cloudflare, ma mi occupo anche di server, migrazioni, DNS e pipeline di rilascio.',
-      },
-      ai: {
-        title: 'AI & automazioni',
-        blurb:
-          'Agenti, RAG sui documenti aziendali, assistenti vocali e flussi automatici collegati ai tuoi strumenti.',
-      },
-      motion: {
-        title: 'Motion & grafica',
-        blurb:
-          'Animazioni e motion graphics generate da codice, più le grafiche e gli asset di base che servono al progetto.',
       },
     },
   },
@@ -718,7 +685,6 @@ const en: TranslationSchema = {
     solutions: 'What I solve',
     work: 'Work',
     venture: 'VibesOut',
-    stack: 'Stack',
     about: 'About',
     letsTalk: "Let's talk",
     menu: 'Navigation',
@@ -731,14 +697,14 @@ const en: TranslationSchema = {
     line3: '& PROBLEM SOLVER',
     subtext:
       'You have a problem. I translate it into working code: web platforms, custom internal tools, digital call centres and AI automations. From the database to the deploy, one single point of contact — and timelines measured in weeks, not quarters.',
-    rotatingPrefix: 'Today I turn into code',
+    rotatingPrefix: 'I build from scratch',
     rotatingWords: [
-      'complete web platforms',
-      'custom internal tools',
-      'AI automations',
-      'web apps & digital products',
-      'digital call centres',
-      'cloud migrations & infra',
+      'any digital product',
+      'videos, reels & motion graphics',
+      'graphics & brand identity',
+      'platforms, sites & mobile apps',
+      'AI automations & agents',
+      'hardware firmware & IoT',
     ],
     ctaPrimary: 'Tell me the problem',
     ctaSecondary: 'See what I build',
@@ -751,18 +717,18 @@ const en: TranslationSchema = {
   },
 
   marquee: [
-    'NEXT.JS',
-    'REACT',
-    'TYPESCRIPT',
-    'NODE.JS',
-    'POSTGRESQL',
-    'MONGODB',
-    'CLOUDFLARE',
-    'AI AGENTS',
-    'CLAUDE CODE',
-    'DEPLOY & DEVOPS',
-    'MOTION',
-    'FULL-STACK',
+    'WEB PLATFORMS',
+    'E-COMMERCE',
+    'SITES & LANDING PAGES',
+    'VIDEO & REELS',
+    'MOTION GRAPHICS',
+    'GRAPHICS & LOGO',
+    'AI AUTOMATIONS',
+    'APPS & DIGITAL PRODUCTS',
+    'DOTTORDIFONZA.COM',
+    'TROPICALONTOUR.COM',
+    'BRAND & VISUAL',
+    'WEB APPS',
   ],
 
   problems: {
@@ -926,12 +892,19 @@ const en: TranslationSchema = {
           'Zero-downtime migrations, properly configured servers, DNS, CDN and automated pipelines. Specialised in the Cloudflare ecosystem.',
         bullets: ['Cloudflare Pages & Workers', 'Migrations and DNS', 'CI/CD and staging', 'Backups and monitoring'],
       },
-      motion: {
-        title: 'Brand, Video & Web Launch',
-        category: 'All-In-One Package',
+      firmware: {
+        title: 'Firmware & Hardware',
+        category: 'Embedded & IoT',
         description:
-          'I directly coordinate partner studios for photography, video production, and branding to deliver turnkey launches: logo, promo video, and custom web platform with a single point of contact.',
-        bullets: ['Logo & visual brand identity', 'Promo video & photography shoot', 'Custom web platform build', 'Single project manager'],
+          'Custom firmware development for microcontrollers, connected devices, and embedded systems — bridging low-level hardware with modern apps and cloud.',
+        bullets: ['ESP32 / Arduino / C++', 'Sensors & IoT protocols', 'App & Cloud telemetry', 'Hardware prototyping'],
+      },
+      motion: {
+        title: 'Video, Motion & Graphics',
+        category: '360° Creative Production',
+        description:
+          'I directly produce promo videos, reels, motion graphics, logos, and visual assets. Anything digital — whether code, design, or video — ships from one hand.',
+        bullets: ['Promo videos & Reels', 'Motion graphics & 3D', 'Logos & visual design', 'Creative direction'],
       },
     },
     footnote: 'Your case doesn’t fit any of these boxes?',
@@ -999,6 +972,20 @@ const en: TranslationSchema = {
         solution:
           'A new paradigm bridging intimate diaries and social discovery. Everything else remains strictly confidential until release.',
         role: 'Founder & Full-Stack Engineer',
+      },
+      dottordifonza: {
+        title: 'DOTTOR DIFONZA',
+        category: 'Website & Platform',
+        badge: 'Live product',
+        subtitle:
+          'The website of DFD Studio: fitness, longevity and wellness. Training programs, nutrition education and consultation booking, with an integrated coaching app.',
+        overview:
+          'A complete web platform for a professional studio: package presentation, consultation booking, blog, scientific publications and contact area — with a clean, conversion-oriented visual identity.',
+        challenge:
+          'Translating a human and scientific service — training, nutrition, longevity — into a credible, elegant web experience that is easy to book.',
+        solution:
+          'A fast, responsive site built around trust: clear packages, real reviews integrated, booking CTAs everywhere and editorial content that reinforces authority.',
+        role: 'Full-Stack Developer · Design & Engineering',
       },
     },
   },
@@ -1076,43 +1063,6 @@ const en: TranslationSchema = {
         description:
           'Go-live, domain, monitoring and documentation. Plus a support window to settle everything in.',
         duration: 'Go live',
-      },
-    },
-  },
-
-  stack: {
-    eyebrow: 'Capabilities',
-    titleMain: 'THE',
-    titleHighlight: 'STACK',
-    subtitle:
-      'Genuinely full-stack: I write the interface, the API, the database, the AI automation, and then I put it all online myself.',
-    groups: {
-      frontend: {
-        title: 'Frontend',
-        blurb: 'Fast, accessible, carefully detailed interfaces. Next.js and React are home ground.',
-      },
-      backend: {
-        title: 'Backend & APIs',
-        blurb: 'Solid APIs, authentication, payments, webhooks and integrations with the systems you already use.',
-      },
-      database: {
-        title: 'Databases',
-        blurb:
-          'Relational or document-based, it makes no difference: modelling, queries, indexes, migrations and data that stays consistent.',
-      },
-      infra: {
-        title: 'Deploy & infrastructure',
-        blurb:
-          'Particularly strong on Cloudflare, but I also handle servers, migrations, DNS and release pipelines.',
-      },
-      ai: {
-        title: 'AI & automation',
-        blurb: 'Agents, RAG over company documents, voice assistants and automated flows wired into your tools.',
-      },
-      motion: {
-        title: 'Motion & graphics',
-        blurb:
-          'Code-generated animation and motion graphics, plus the graphics and assets a project needs along the way.',
       },
     },
   },

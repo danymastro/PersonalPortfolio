@@ -153,6 +153,41 @@ h1, h2, h3, h4, .display-font {
   background-size: 26px 26px;
 }
 
+/* Ruled notebook paper texture inspired by editorial scrapbook portfolios */
+.notebook-paper {
+  background-color: #FAF9F5;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(15, 23, 42, 0.055) 31px,
+    rgba(15, 23, 42, 0.055) 32px
+  );
+}
+
+/* Postage-stamp scalloped skill pill */
+.stamp-pill {
+  position: relative;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+  background-image:
+    radial-gradient(circle at 0 50%, #FAF9F5 4px, transparent 4.5px),
+    radial-gradient(circle at 100% 50%, #FAF9F5 4px, transparent 4.5px);
+}
+
+/* Beveled manila folder tab */
+.folder-tab {
+  clip-path: polygon(0 100%, 10px 0, calc(100% - 14px) 0, 100% 100%);
+}
+
+/* Polaroid card with soft realistic lift */
+.polaroid-card {
+  background: #ffffff;
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
 /* Respect users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-blob,

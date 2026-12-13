@@ -21,6 +21,9 @@ export default {
         syne: ['"Syne"', 'sans-serif'],
         space: ['"Space Grotesk"', 'sans-serif'],
         sans: ['"Space Grotesk"', 'sans-serif'],
+        hand: ['"Caveat"', 'cursive'],
+        pixel: ['"Silkscreen"', 'monospace'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         'neo': '6px 6px 0px 0px rgba(0,0,0,1)',

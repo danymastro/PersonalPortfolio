@@ -42,7 +42,7 @@ export const ProjectMockup: React.FC<ProjectMockupProps> = ({ projectId }) => {
               <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-white/20" />
               <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-white/20" />
               <span className="ml-1 sm:ml-2 text-[10px] sm:text-xs font-mono font-medium text-gray-400 truncate">
-                budokan-karate-campobasso.budokan-cb.workers.dev
+                karatecampobasso.it
               </span>
             </div>
             <span className="text-[9px] sm:text-[10px] font-mono font-bold text-[#f97316] bg-[#f97316]/10 border border-[#f97316]/30 px-2 py-0.5 rounded-full shrink-0 ml-2">
@@ -56,6 +56,35 @@ export const ProjectMockup: React.FC<ProjectMockupProps> = ({ projectId }) => {
               src="/budokan-preview.png"
               alt="Budokan Karate Campobasso Live Site"
               className="w-full h-full object-cover object-top group-hover/budokan:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+        </div>
+      );
+
+    case 'dottordifonza':
+      return (
+        <div className="w-full h-full bg-white rounded-2xl overflow-hidden border border-black/10 flex flex-col group/dfd select-none relative">
+          {/* Clean browser chrome header */}
+          <div className="bg-[#F5F5F4] px-3 sm:px-4 py-2 sm:py-2.5 border-b border-black/10 flex items-center justify-between shrink-0 z-10">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-[#2F6B4F]" />
+              <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-black/15" />
+              <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-black/15" />
+              <span className="ml-1 sm:ml-2 text-[10px] sm:text-xs font-mono font-medium text-slate-500 truncate">
+                dottordifonza.com
+              </span>
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-mono font-bold text-[#2F6B4F] bg-[#2F6B4F]/10 border border-[#2F6B4F]/30 px-2 py-0.5 rounded-full shrink-0 ml-2">
+              LIVE
+            </span>
+          </div>
+
+          {/* Actual Real Screenshot of the website */}
+          <div className="flex-1 w-full h-full overflow-hidden relative bg-white">
+            <img
+              src="/dottordifonza-preview.jpg"
+              alt="DFD Studio dottordifonza.com Live Site"
+              className="w-full h-full object-cover object-top group-hover/dfd:scale-[1.03] transition-transform duration-500"
             />
           </div>
         </div>

@@ -25,18 +25,16 @@ export interface SolutionMeta {
   accent: string;
 }
 
-export interface StackGroupMeta {
-  id: string;
-  icon: string;
-  accent: string;
-}
-
 export const PORTFOLIO_DATA = {
   personal: {
     name: 'Danilo Mastropaolo',
     initials: 'D/M.',
     email: 'danilo.mastropaolo05@gmail.com',
-    avatar: '/danilo-avatar.png',
+    avatar: '/danilo-profile.jpg',
+    stagePhoto: '/danilo-stage.jpg',
+    webSummitPhoto: '/danilo-websummit.jpg',
+    webSummitBadgePhoto: '/danilo-photo-2.jpg',
+    illustrationAvatar: '/danilo-avatar.png',
     socials: [
       { name: 'GitHub', url: 'https://github.com/danymastro' },
       { name: 'LinkedIn', url: 'https://www.linkedin.com/in/danilo-mastropaolo-3a4498355' },
@@ -65,6 +63,12 @@ export const PORTFOLIO_DATA = {
     '#FB923C',
   ],
 
+  /** Marquee words that open an external product when clicked */
+  marqueeLinks: {
+    'DOTTORDIFONZA.COM': 'https://dottordifonza.com',
+    'TROPICALONTOUR.COM': 'https://tropicalontour.com',
+  } as Record<string, string>,
+
   /** "Da problema a soluzione" — the core narrative of the site */
   problemIds: [
     'phone',
@@ -75,15 +79,58 @@ export const PORTFOLIO_DATA = {
     'infra',
   ] as const,
 
-  /** What I actually build, as services */
+  /** What I actually build — 360° digital + hardware */
   solutions: [
     { id: 'platforms', icon: 'LayoutDashboard', accent: '#FDE047' },
+    { id: 'motion', icon: 'Film', accent: '#D0FF71' },
     { id: 'products', icon: 'Rocket', accent: '#F9A8D4' },
     { id: 'ai-automation', icon: 'Bot', accent: '#C084FC' },
-    { id: 'call-center', icon: 'Headphones', accent: '#2563EB' },
+    { id: 'firmware', icon: 'Cpu', accent: '#38BDF8' },
     { id: 'infra', icon: 'Cloud', accent: '#4ADE80' },
-    { id: 'motion', icon: 'Sparkles', accent: '#FB923C' },
   ] as SolutionMeta[],
+
+  /**
+   * Video productions showcase — paste your YouTube video IDs (the part after v= or youtu.be/)
+   * into `youtubeId` once uploaded tonight and the player embeds automatically.
+   */
+  videos: [
+    {
+      id: 'vibesout-motion',
+      youtubeId: '', // e.g. 'dQw4w9WgXcQ'
+      localPreviewMp4: '/MascotteAnimata_VibesOut.mp4',
+      titleIt: 'VibesOut — Animazione Mascotte & Motion',
+      titleEn: 'VibesOut — Mascot Animation & Motion',
+      categoryIt: 'Motion Graphics · 3D',
+      categoryEn: 'Motion Graphics · 3D',
+      duration: '0:28',
+      accent: '#D0FF71',
+      poster: '/danilo-stage.jpg',
+    },
+    {
+      id: 'promo-brand-reel',
+      youtubeId: '', // Paste YouTube ID here tonight
+      localPreviewMp4: '',
+      titleIt: 'Brand & Promo Video Reel',
+      titleEn: 'Brand & Promo Video Reel',
+      categoryIt: 'Video Production · Editing',
+      categoryEn: 'Video Production · Editing',
+      duration: '1:15',
+      accent: '#F4C430',
+      poster: '/danilo-websummit.jpg',
+    },
+    {
+      id: 'product-launch-spot',
+      youtubeId: '', // Paste YouTube ID here tonight
+      localPreviewMp4: '',
+      titleIt: 'Spot Lancio Prodotto & Grafiche',
+      titleEn: 'Product Launch Spot & Visuals',
+      categoryIt: 'Visual · Direction',
+      categoryEn: 'Visual · Direction',
+      duration: '0:45',
+      accent: '#F9A8D4',
+      poster: '/budokan-hero.jpg',
+    },
+  ],
 
   projects: [
     {
@@ -107,42 +154,22 @@ export const PORTFOLIO_DATA = {
       hoverRotation: 'group-hover:-rotate-3',
       image: '/budokan-hero.jpg',
       stack: ['Next.js', 'Gestionale Societario', 'CMS Nativo', 'Cloudflare'],
-      liveUrl: 'https://budokan-karate-campobasso.budokan-cb.workers.dev/',
+      liveUrl: 'https://karatecampobasso.it/',
       kind: 'product',
     },
     {
-      id: 'spotdiary',
-      slug: 'spotdiary',
+      id: 'dottordifonza',
+      slug: 'dottordifonza',
       year: '2026',
-      accentColor: '#008A7C',
-      rotation: 'rotate-2',
-      hoverRotation: 'group-hover:rotate-4',
-      image: '/spotdiary-preview.png',
-      stack: ['Swift', 'SwiftUI', 'Mapbox', 'Natural Language AI', 'PostgreSQL'],
-      liveUrl: 'https://github.com/danymastro',
+      accentColor: '#A7D7C4',
+      rotation: '-rotate-2',
+      hoverRotation: 'group-hover:-rotate-4',
+      image: '/dottordifonza-preview.jpg',
+      stack: ['Next.js', 'Coaching Booking', 'CMS', 'Cloudflare'],
+      liveUrl: 'https://dottordifonza.com',
       kind: 'product',
     },
   ] as Project[],
-
-  /** Grouped capabilities — replaces the old flat "playground" grid */
-  stackGroups: [
-    { id: 'frontend', icon: 'Code2', accent: '#FDE047' },
-    { id: 'backend', icon: 'Server', accent: '#F9A8D4' },
-    { id: 'database', icon: 'Database', accent: '#2563EB' },
-    { id: 'infra', icon: 'Cloud', accent: '#4ADE80' },
-    { id: 'ai', icon: 'Bot', accent: '#C084FC' },
-    { id: 'motion', icon: 'Wand2', accent: '#FB923C' },
-  ] as StackGroupMeta[],
-
-  /** Hard tech names rendered inside each stack group (not translated) */
-  stackItems: {
-    frontend: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'Vite'],
-    backend: ['Node.js', 'REST & GraphQL', 'tRPC', 'Auth / JWT', 'Stripe', 'Webhooks'],
-    database: ['PostgreSQL', 'MongoDB', 'MySQL', 'Prisma / Drizzle', 'Redis', 'Cloudflare D1'],
-    infra: ['Cloudflare Pages', 'Workers & R2', 'DNS & CDN', 'VPS / Nginx', 'Docker', 'CI/CD'],
-    ai: ['Claude / Claude Code', 'AI Agents', 'RAG', 'Voice Agents', 'OpenAI API', 'Automations'],
-    motion: ['Motion', 'GSAP', 'SVG / Lottie', 'Canvas & WebGL', 'Figma', 'Brand Assets'],
-  } as Record<string, string[]>,
 
   /** How I work — 4 step delivery loop */
   processSteps: ['discovery', 'blueprint', 'build', 'ship'],

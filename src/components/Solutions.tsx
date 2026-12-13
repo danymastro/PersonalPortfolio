@@ -8,6 +8,8 @@ import {
   Rocket,
   Cloud,
   Sparkles,
+  Cpu,
+  Film,
 } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -25,6 +27,8 @@ const ICONS: Record<string, React.ReactNode> = {
   Rocket: <Rocket className="w-7 h-7 stroke-[2.2]" />,
   Cloud: <Cloud className="w-7 h-7 stroke-[2.2]" />,
   Sparkles: <Sparkles className="w-7 h-7 stroke-[2.2]" />,
+  Cpu: <Cpu className="w-7 h-7 stroke-[2.2]" />,
+  Film: <Film className="w-7 h-7 stroke-[2.2]" />,
 };
 
 export const Solutions: React.FC<SolutionsProps> = () => {
@@ -152,7 +156,7 @@ export const Solutions: React.FC<SolutionsProps> = () => {
                       {/* Top All-in-One VIP ribbon badge */}
                       <div className="absolute top-0 left-0 right-0 py-1.5 px-4 bg-[#D0FF71] text-black border-b-2 border-black flex items-center justify-center gap-2 text-[10px] font-mono font-extrabold uppercase tracking-widest">
                         <Sparkles className="w-3.5 h-3.5 fill-black text-black" />
-                        <span>★ PACCHETTO COMPLETO ALL-IN-ONE ★</span>
+                        <span>★ VIDEO · MOTION · GRAFICHE · 360° ★</span>
                       </div>
 
                       {/* Ambient corner light flare */}

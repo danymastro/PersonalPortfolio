@@ -95,6 +95,20 @@ const countryMarkers: GlobeMarker[] = [
     label: 'Finlandia',
     stemHeight: 1.10,
   },
+  {
+    lat: 51.5072,
+    lng: -0.1276,
+    flag: '🇬🇧',
+    label: 'Londra',
+    stemHeight: 1.07,
+  },
+  {
+    lat: 38.7223,
+    lng: -9.1393,
+    flag: '🇵🇹',
+    label: 'Lisbona',
+    stemHeight: 1.06,
+  },
 ];
 
 export const TravelGlobe: React.FC = () => {
@@ -192,7 +206,7 @@ export const TravelGlobe: React.FC = () => {
                 radius: 110,
                 atmosphereColor: '#38bdf8',
                 bumpScale: 3,
-                autoRotateSpeed: 0.22,
+                autoRotateSpeed: 0.15,
                 showAtmosphere: true,
               }}
               onMarkerHover={(m) => {

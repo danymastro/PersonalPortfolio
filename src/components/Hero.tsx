@@ -1,21 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
-import { Code2, Terminal, ArrowDown, ArrowRight, Zap } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, Cpu, Film, Mail, Sparkles } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { scrollToTarget } from './SmoothScrollProvider';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroProps {
   onOpenContact: () => void;
 }
 
-/** Cycles through the specialisations one word at a time. */
 const RotatingWord: React.FC<{ words: string[] }> = ({ words }) => {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
-    }, 2600);
+    }, 2500);
     return () => window.clearInterval(id);
   }, [words.length]);
 
@@ -24,14 +28,14 @@ const RotatingWord: React.FC<{ words: string[] }> = ({ words }) => {
   }, [words]);
 
   return (
-    <span className="relative inline-flex align-bottom overflow-hidden h-[1.35em] min-w-[12ch]">
+    <span className="relative inline-flex align-bottom overflow-hidden h-[1.4em] min-w-[10ch]">
       <AnimatePresence mode="wait">
         <motion.span
           key={words[index]}
-          initial={{ y: '110%', opacity: 0 }}
+          initial={{ y: '105%', opacity: 0 }}
           animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-110%', opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          exit={{ y: '-105%', opacity: 0 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="whitespace-nowrap font-bold text-[#2563EB]"
         >
           {words[index]}
@@ -42,184 +46,305 @@ const RotatingWord: React.FC<{ words: string[] }> = ({ words }) => {
 };
 
 export const Hero: React.FC<HeroProps> = ({ onOpenContact }) => {
-  const { t } = useLanguage();
-  const { scrollY } = useScroll();
+  const { language, t } = useLanguage();
+  const { personal } = PORTFOLIO_DATA;
+  const isIt = language === 'it';
 
-  const titleY = useTransform(scrollY, [0, 600], [0, -40]);
-  const titleOpacity = useTransform(scrollY, [0, 500], [1, 0.3]);
+  const heroRef = useRef<HTMLElement>(null);
+
+  // GSAP ScrollTrigger parallax on Hero elements
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.to('.hero-float-left', {
+        y: -48,
+        x: -18,
+        rotation: -14,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+
+      gsap.to('.hero-float-right', {
+        y: -56,
+        x: 18,
+        rotation: 14,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+
+      gsap.to('.hero-name-box', {
+        y: -24,
+        scale: 0.96,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <header
+      ref={heroRef}
       id="hero"
-      className="relative w-full min-h-screen flex flex-col justify-center items-center overflow-hidden pt-24 sm:pt-28 pb-12 px-3.5 sm:px-8"
+      className="relative w-full pt-28 sm:pt-32 pb-14 sm:pb-20 px-4 sm:px-8 overflow-hidden notebook-paper"
     >
-      {/* Animated colour blobs */}
-      <div className="absolute inset-0 overflow-hidden -z-10 pointer-events-none">
-        <div className="absolute top-[10%] left-[12%] w-64 sm:w-96 h-64 sm:h-96 bg-[#FDE047] rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" />
-        <div className="absolute top-[18%] right-[12%] w-72 sm:w-[420px] h-72 sm:h-[420px] bg-[#F9A8D4] rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000" />
-        <div className="absolute bottom-[2%] left-[32%] w-72 sm:w-[450px] h-72 sm:h-[450px] bg-[#2563EB] rounded-full mix-blend-multiply filter blur-[90px] opacity-40 animate-blob animation-delay-4000" />
-      </div>
+      <div className="max-w-4xl mx-auto relative flex flex-col items-center text-center">
+        {/* Top floating stickers */}
+        <div className="w-full max-w-2xl flex items-center justify-between mb-3 sm:mb-2 px-1 sm:px-6">
+          <motion.span
+            initial={{ opacity: 0, rotate: -6, y: -8 }}
+            animate={{ opacity: 1, rotate: -3, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="hero-float-left inline-block px-3 py-1 rounded-full bg-[#B7E4C7] text-[#1B4332] text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider shadow-xs border border-black/15"
+          >
+            {isIt ? 'CODE · VIDEO · HARDWARE' : 'CODE · VIDEO · HARDWARE'}
+          </motion.span>
 
-      {/* Dotted grid */}
-      <div className="absolute inset-0 -z-10 pointer-events-none dot-grid opacity-[0.35]" />
+          <motion.span
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+            className="font-hand text-xl sm:text-2xl text-slate-700 leading-none relative"
+          >
+            {isIt ? 'mi chiamo' : 'my name is'}
+            <svg
+              viewBox="0 0 110 10"
+              className="w-20 sm:w-24 h-2.5 mx-auto -mt-0.5 text-slate-800/70"
+              fill="none"
+            >
+              <path
+                d="M2 6.5C32 3 76 3.5 108 5.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </motion.span>
 
-      <motion.div
-        style={{ y: titleY, opacity: titleOpacity }}
-        className="max-w-6xl w-full mx-auto relative z-10 flex flex-col justify-center"
-      >
-        {/* Availability badge */}
+          <motion.span
+            initial={{ opacity: 0, rotate: 6, y: -8 }}
+            animate={{ opacity: 1, rotate: 2, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="hero-float-right inline-block px-3 py-1 rounded-full bg-[#FDE68A] text-[#78350F] text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider shadow-xs border border-black/15"
+          >
+            {isIt ? '360° DIGITALE' : '360° DIGITAL'}
+          </motion.span>
+        </div>
+
+        {/* Centerpiece: Framed Pixel/Blocky Name Box */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-5 sm:mb-8"
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="hero-name-box relative my-2 sm:my-3"
         >
-          <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 bg-white border-2 border-black rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-widest neo-shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ADE80] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4ADE80]" />
+          <div className="px-7 sm:px-14 py-3 sm:py-5 border-[1.5px] border-[#E07A5F] bg-[#FAF9F5]/85 rounded-[4px] shadow-[0_2px_0_rgba(224,122,95,0.2)]">
+            <h1 className="font-pixel font-bold text-5xl sm:text-7xl md:text-[84px] leading-none tracking-tight text-[#1A1918] select-none">
+              DANILO
+            </h1>
+          </div>
+
+          {/* Left annotation sticker + hand-drawn arrow */}
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.25, duration: 0.5 }}
+            className="hidden sm:flex items-center gap-1.5 absolute -left-36 -bottom-6"
+          >
+            <span className="px-2.5 py-1 bg-[#F4C430] text-[#1A1918] font-hand font-bold text-lg leading-none -rotate-3 shadow-xs border border-black/15 rounded-[3px]">
+              Digital Builder
             </span>
-            {t.hero.badge}
+            <svg width="26" height="22" viewBox="0 0 26 22" fill="none" className="text-slate-700 -mt-3">
+              <path
+                d="M2 19C9 15 16 10 23 3M23 3L16 3.5M23 3L21.5 10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </motion.div>
+
+          {/* Right annotation sticker + hand-drawn arrow */}
+          <motion.div
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+            className="hidden sm:flex items-center gap-1.5 absolute -right-36 -bottom-6"
+          >
+            <svg width="26" height="22" viewBox="0 0 26 22" fill="none" className="text-slate-700 -mt-3">
+              <path
+                d="M24 19C17 15 10 10 3 3M3 3L10 3.5M3 3L4.5 10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="px-2.5 py-1 bg-[#A7F3D0] text-[#064E3B] font-hand font-bold text-lg leading-none rotate-3 shadow-xs border border-black/15 rounded-[3px]">
+              Campobasso, IT
+            </span>
+          </motion.div>
+        </motion.div>
+
+        {/* Live Status Line */}
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.45 }}
+          className="mt-4 sm:mt-5 inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.16em] text-slate-700"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2563EB] opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]" />
+          </span>
+          <span>
+            {isIt
+              ? 'APERTO A NUOVI PROGETTI E SFIDE INTERESSANTI'
+              : 'OPEN TO NEW WORK AND GOOD PROBLEMS'}
           </span>
         </motion.div>
 
-        {/* Kinetic title stack - fully responsive and optimized for mobile without truncating */}
-        <div className="w-full select-none flex flex-col space-y-1 sm:space-y-2 md:space-y-3 font-syne font-extrabold text-slate-900 tracking-tighter">
-          
-          {/* Row 1: FULL-STACK + Blue Pill */}
-          <div className="flex items-center gap-2 sm:gap-4 md:gap-5 flex-nowrap w-full">
-            <motion.h1
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-[7.6vw] xs:text-[7.2vw] sm:text-[6.4vw] md:text-[5.5vw] lg:text-[72px] xl:text-[82px] leading-none font-extrabold uppercase hover:skew-x-2 transition-transform duration-300 cursor-default shrink-0"
-            >
-              {t.hero.line1}
-            </motion.h1>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring', stiffness: 260 }}
-              className="h-7 xs:h-8 sm:h-11 md:h-14 lg:h-16 px-2.5 xs:px-3 sm:px-5 md:px-7 bg-[#2563EB] border-2 border-black rounded-full flex items-center justify-center rotate-6 neo-shadow-sm hover:rotate-12 transition-transform shrink-0"
-            >
-              <Code2 className="text-white w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-6 sm:h-6 md:w-8 md:h-8" />
-            </motion.div>
-          </div>
-
-          {/* Row 2: Pink Pill + DEVELOPER */}
-          <div className="flex items-center justify-end gap-2 sm:gap-4 md:gap-5 w-full pr-1 sm:pr-4 md:pr-8">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.3, type: 'spring', stiffness: 260 }}
-              className="w-7 h-7 xs:w-8 xs:h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-[#F9A8D4] border-2 border-black rounded-full flex items-center justify-center -rotate-12 neo-shadow-sm hover:-rotate-6 transition-transform shrink-0"
-            >
-              <Terminal className="text-black w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-6 sm:h-6 md:w-7 md:h-7" />
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-[7.6vw] xs:text-[7.2vw] sm:text-[6.4vw] md:text-[5.5vw] lg:text-[72px] xl:text-[82px] leading-none font-extrabold uppercase hover:-skew-x-2 transition-transform duration-300 cursor-default shrink-0"
-            >
-              {t.hero.line2}
-            </motion.h1>
-          </div>
-
-          {/* Row 3: Zap Icon + & PROBLEM SOLVER */}
+        {/* Floating Small Profile Medallions + Main Statement */}
+        <div className="relative w-full max-w-3xl mt-7 sm:mt-9 flex flex-col items-center">
+          {/* Left Floating Circular Profile Photo (IMG_6133.JPG) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex items-center gap-1.5 xs:gap-2 sm:gap-3 md:gap-4 w-full flex-nowrap"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.3, type: 'spring', stiffness: 220 }}
+            whileHover={{ scale: 1.12, rotate: -6 }}
+            onClick={() => scrollToTarget('#about')}
+            title="Danilo Mastropaolo"
+            className="hero-float-left hidden md:block absolute left-2 lg:-left-4 -top-4 w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-[#E07A5F] to-[#F4C430] shadow-md cursor-pointer"
           >
-            <span className="w-5 h-5 xs:w-6 xs:h-6 sm:w-9 sm:h-9 md:w-11 md:h-11 rounded-full bg-black text-white flex items-center justify-center -rotate-3 neo-shadow-sm shrink-0">
-              <Zap className="w-2.5 h-2.5 xs:w-3 xs:h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#FDE047]" />
-            </span>
-            <h2 className="text-[5.2vw] xs:text-[4.8vw] sm:text-[4.2vw] md:text-[3.6vw] lg:text-[46px] xl:text-[54px] leading-none font-extrabold uppercase tracking-tighter whitespace-nowrap hover:text-[#2563EB] transition-colors duration-300 cursor-default">
-              {t.hero.line3}
-            </h2>
+            <img
+              src={personal.avatar}
+              alt={personal.name}
+              className="w-full h-full rounded-full object-cover object-top border-2 border-[#FAF9F5]"
+            />
           </motion.div>
-        </div>
 
-        {/* Rotating specialisation line */}
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="mt-6 sm:mt-8 text-sm xs:text-base sm:text-xl md:text-2xl font-medium text-slate-800 flex flex-wrap items-baseline gap-x-2 font-syne"
-        >
-          <span>{t.hero.rotatingPrefix}</span>
-          <RotatingWord words={t.hero.rotatingWords} />
-        </motion.p>
+          {/* Right Floating Circular Photo (Web Summit Lisbon) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.38, type: 'spring', stiffness: 220 }}
+            whileHover={{ scale: 1.12, rotate: 6 }}
+            onClick={() => scrollToTarget('#venture')}
+            title="Danilo @ Web Summit Lisbon"
+            className="hero-float-right hidden md:block absolute right-2 lg:-right-4 top-3 w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-[#2563EB] to-[#D0FF71] shadow-md cursor-pointer"
+          >
+            <img
+              src={personal.webSummitPhoto}
+              alt="Danilo Web Summit"
+              className="w-full h-full rounded-full object-cover object-[70%_28%] border-2 border-[#FAF9F5]"
+            />
+          </motion.div>
 
-        {/* Description + actions */}
-        <div className="w-full mt-6 sm:mt-8 text-left space-y-6 sm:space-y-8 max-w-2xl">
+          {/* Mobile small profile badge */}
+          <div className="flex md:hidden items-center gap-2.5 mb-4 px-3 py-1.5 rounded-full bg-white border border-black/15 shadow-xs">
+            <img
+              src={personal.avatar}
+              alt={personal.name}
+              className="w-8 h-8 rounded-full object-cover object-top border border-black/20"
+            />
+            <span className="text-xs font-mono font-bold text-slate-700">
+              Code · Video · Grafiche · Firmware
+            </span>
+          </div>
+
+          {/* Crisp 360° Digital Statement Headline */}
+          <motion.h2
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.55 }}
+            className="text-3xl sm:text-5xl md:text-[50px] font-bold font-space tracking-tight text-[#1A1918] leading-[1.12] max-w-2xl"
+          >
+            {isIt ? (
+              <>
+                Creo qualsiasi prodotto digitale{' '}
+                <span className="inline-flex align-middle items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#22C55E] text-white border-2 border-black -rotate-6 mx-0.5 shadow-xs">
+                  <Film className="w-4 h-4 sm:w-5 sm:h-5" />
+                </span>
+                <br className="hidden sm:block" /> dal codice ai video, fino al firmware.{' '}
+                <span className="inline-flex align-middle items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F472B6] text-white border-2 border-black rotate-12 mx-0.5 shadow-xs">
+                  <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
+                </span>
+              </>
+            ) : (
+              <>
+                I build anything digital{' '}
+                <span className="inline-flex align-middle items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#22C55E] text-white border-2 border-black -rotate-6 mx-0.5 shadow-xs">
+                  <Film className="w-4 h-4 sm:w-5 sm:h-5" />
+                </span>
+                <br className="hidden sm:block" /> from apps &amp; video to hardware firmware.{' '}
+                <span className="inline-flex align-middle items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F472B6] text-white border-2 border-black rotate-12 mx-0.5 shadow-xs">
+                  <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
+                </span>
+              </>
+            )}
+          </motion.h2>
+
+          {/* Rotating focus line */}
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="text-sm xs:text-base sm:text-lg font-medium leading-relaxed tracking-tight text-slate-700"
+            className="mt-4 text-sm sm:text-base font-medium text-slate-600 flex flex-wrap items-baseline justify-center gap-x-1.5"
           >
-            {t.hero.subtext}
+            <span>{t.hero.rotatingPrefix}:</span>
+            <RotatingWord words={t.hero.rotatingWords} />
           </motion.p>
 
+          {/* Action Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45, duration: 0.5 }}
-            className="flex flex-wrap gap-3 sm:gap-4"
+            transition={{ delay: 0.42, duration: 0.5 }}
+            className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-3"
           >
             <button
-              onClick={onOpenContact}
-              className="group px-6 sm:px-8 py-3 sm:py-4 bg-[#FDE047] border-2 border-black text-black font-bold text-sm sm:text-lg rounded-xl neo-shadow hover:translate-y-1 hover:shadow-none transition-all duration-200 flex items-center gap-2"
+              onClick={() => scrollToTarget('#contact')}
+              className="group inline-flex items-center gap-2.5 pl-2.5 pr-5 py-2.5 bg-[#1A1918] text-white font-mono font-bold text-xs sm:text-sm uppercase tracking-wider rounded-[4px] border border-black shadow-[3px_3px_0_0_rgba(37,99,235,0.85)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
             >
-              <span>{t.hero.ctaPrimary}</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
+              <span className="w-6 h-6 rounded-[3px] bg-[#2563EB] flex items-center justify-center">
+                <Mail className="w-3.5 h-3.5 text-white" />
+              </span>
+              <span>{isIt ? 'SCRIVIMI' : 'CONTACT ME'}</span>
             </button>
 
             <button
-              onClick={() => scrollToTarget('#solutions')}
-              className="px-6 sm:px-8 py-3 sm:py-4 bg-white border-2 border-black text-black font-bold text-sm sm:text-lg rounded-xl neo-shadow hover:translate-y-1 hover:shadow-none transition-all duration-200 text-sm sm:text-base"
+              onClick={() => scrollToTarget('#work')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#1A1918] font-mono font-bold text-xs sm:text-sm uppercase tracking-wider rounded-[4px] border border-black/30 hover:border-black hover:bg-[#F4C430]/30 transition-all"
             >
-              {t.hero.ctaSecondary}
+              <span>{isIt ? 'VEDI I LAVORI' : 'SEE MY WORK'}</span>
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              onClick={() => scrollToTarget('#videos')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#D0FF71]/70 text-[#1A1918] font-mono font-bold text-xs sm:text-sm uppercase tracking-wider rounded-[4px] border border-black/30 hover:border-black hover:bg-[#D0FF71] transition-all"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{isIt ? 'VIDEO & REEL' : 'VIDEOS'}</span>
             </button>
           </motion.div>
-
-          {/* Quick facts */}
-          <motion.ul
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-            className="flex flex-wrap gap-x-5 gap-y-2 pt-1"
-          >
-            {t.hero.quickFacts.map((fact) => (
-              <li
-                key={fact}
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-mono font-medium text-slate-600"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                {fact}
-              </li>
-            ))}
-          </motion.ul>
         </div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <div className="mt-10 sm:mt-12 flex flex-col items-center gap-2">
-        <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-400">
-          {t.hero.scrollHint}
-        </span>
-        <button
-          onClick={() => scrollToTarget('#problems')}
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-black/30 flex items-center justify-center text-slate-500 hover:text-black hover:border-black transition-colors animate-bounce"
-          aria-label={t.hero.scrollHint}
-        >
-          <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5" />
-        </button>
       </div>
     </header>
   );

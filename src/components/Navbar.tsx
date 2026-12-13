@@ -1,7 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Globe } from 'lucide-react';
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+  User,
+  Briefcase,
+  Film,
+  Sparkles,
+  Wrench,
+  Heart,
+  Github,
+  Linkedin,
+  Instagram,
+} from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { scrollToTarget } from './SmoothScrollProvider';
 
 interface NavbarProps {
@@ -10,74 +24,145 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('#hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { language, toggleLanguage, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
+  const { personal } = PORTFOLIO_DATA;
+
+  const navItems = [
+    { label: 'HOME', target: '#hero', icon: null },
+    { label: t.nav.about.toUpperCase(), target: '#about', icon: User },
+    { label: t.nav.work.toUpperCase(), target: '#work', icon: Briefcase },
+    { label: 'VIDEO', target: '#videos', icon: Film },
+    { label: t.nav.venture.toUpperCase(), target: '#venture', icon: Sparkles },
+    { label: t.nav.solutions.toUpperCase(), target: '#solutions', icon: Wrench },
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 12);
+
+      const sections = ['#solutions', '#venture', '#videos', '#work', '#about', '#hero'];
+      const scrollPos = window.scrollY + 180;
+      for (const selector of sections) {
+        const el = document.querySelector(selector) as HTMLElement | null;
+        if (el && el.offsetTop <= scrollPos) {
+          setActiveSection(selector);
+          break;
+        }
+      }
     };
-    window.addEventListener('scroll', handleScroll);
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { label: t.nav.solutions, target: '#solutions' },
-    { label: t.nav.work, target: '#work' },
-    { label: t.nav.venture, target: '#venture' },
-    { label: t.nav.stack, target: '#stack' },
-    { label: t.nav.about, target: '#about' },
-  ];
-
   const handleNavClick = (target: string) => {
     setMobileMenuOpen(false);
+    setActiveSection(target);
     scrollToTarget(target);
   };
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 sm:px-8 py-5 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#FFFDF5]/90 backdrop-blur-md border-b border-black/10 py-4 shadow-xs'
-            : 'bg-transparent'
+            ? 'bg-[#FAF9F5]/95 backdrop-blur-md border-b border-black/15 shadow-[0_1px_0_rgba(0,0,0,0.06)]'
+            : 'bg-[#FAF9F5]/85 backdrop-blur-sm border-b border-black/10'
         }`}
       >
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          {/* Logo Left */}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToTarget('#hero');
-            }}
-            className="text-2xl font-bold font-syne tracking-tighter uppercase text-slate-900 z-50 hover:scale-105 transition-transform"
-          >
-            D/M<span className="text-[#2563EB]">.</span>
-          </a>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          {/* Left: Mini Avatar + Tab Navigation */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <a
+              href="#hero"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('#hero');
+              }}
+              className="flex items-center gap-2 pr-2 sm:pr-3 group shrink-0"
+              aria-label="Danilo Mastropaolo Home"
+            >
+              <div className="w-8 h-8 rounded-full overflow-hidden border-[1.5px] border-black ring-2 ring-[#F4C430]/70 group-hover:scale-105 transition-transform bg-[#1A1918]">
+                <img
+                  src={personal.avatar}
+                  alt={personal.name}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <span className="md:hidden font-pixel text-xs font-bold tracking-tight text-slate-900">
+                DANILO
+              </span>
+            </a>
 
-          {/* Desktop Nav Center */}
-          <div className="hidden md:flex gap-6 lg:gap-8 text-sm font-medium tracking-tight text-slate-800">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => handleNavClick(item.target)}
-                className="hover:underline decoration-2 underline-offset-4 transition-all"
-              >
-                {item.label}
-              </button>
-            ))}
+            {/* Desktop Tab Links */}
+            <div className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.target;
+                return (
+                  <button
+                    key={item.target}
+                    onClick={() => handleNavClick(item.target)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-all rounded-[4px] ${
+                      isActive
+                        ? 'bg-[#F4C430] text-black shadow-[0_1px_0_rgba(0,0,0,0.18)]'
+                        : 'text-slate-600 hover:text-black hover:bg-black/5'
+                    }`}
+                  >
+                    {Icon && <Icon className="w-3 h-3 opacity-80" />}
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right Area: Language Switcher & Contact Button */}
-          <div className="flex items-center gap-3">
-            {/* Language Switcher Pill */}
-            <div className="flex items-center bg-white border-2 border-black rounded-full p-1 neo-shadow-sm">
+          {/* Right: Social Badges + Language Toggle + Contact Button */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Colorful Circular Social Badges (inspired by reference) */}
+            <div className="hidden lg:flex items-center gap-1.5 mr-1">
+              <a
+                href="https://www.linkedin.com/in/danilo-mastropaolo-3a4498355"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                className="w-7 h-7 rounded-full bg-[#F4C430] text-black border border-black/20 flex items-center justify-center hover:-translate-y-0.5 hover:border-black transition-all"
+              >
+                <Linkedin className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://www.instagram.com/danilo.mastropaolo"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+                className="w-7 h-7 rounded-full bg-[#F472B6] text-white border border-black/20 flex items-center justify-center hover:-translate-y-0.5 hover:border-black transition-all"
+              >
+                <Instagram className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://github.com/danymastro"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                className="w-7 h-7 rounded-full bg-[#22C55E] text-white border border-black/20 flex items-center justify-center hover:-translate-y-0.5 hover:border-black transition-all"
+              >
+                <Github className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* Compact IT / EN Toggle */}
+            <div className="flex items-center bg-white border border-black/25 rounded-[5px] p-0.5">
               <button
                 onClick={() => setLanguage('it')}
-                className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold transition-all ${
+                className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold transition-all ${
                   language === 'it'
-                    ? 'bg-[#FDE047] text-black shadow-xs'
+                    ? 'bg-black text-white'
                     : 'text-slate-500 hover:text-black'
                 }`}
               >
@@ -85,9 +170,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
               </button>
               <button
                 onClick={() => setLanguage('en')}
-                className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold transition-all ${
+                className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold transition-all ${
                   language === 'en'
-                    ? 'bg-[#FDE047] text-black shadow-xs'
+                    ? 'bg-black text-white'
                     : 'text-slate-500 hover:text-black'
                 }`}
               >
@@ -95,21 +180,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
               </button>
             </div>
 
-            {/* Let's Talk CTA */}
+            {/* Crisp Bordered Contact CTA */}
             <button
               onClick={onOpenContact}
-              className="bg-black text-white px-5 py-2 rounded-full font-medium text-sm hover:scale-105 active:scale-95 transition-all duration-200 hidden sm:inline-flex items-center"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border-[1.5px] border-black text-black font-mono font-bold text-[11px] uppercase tracking-wider rounded-[4px] hover:bg-black hover:text-white transition-all duration-200 shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]"
             >
-              {t.nav.letsTalk}
+              <Heart className="w-3 h-3 fill-current" />
+              <span>{language === 'it' ? 'CONTATTI' : 'CONTACT'}</span>
             </button>
 
-            {/* Mobile Hamburger Button */}
+            {/* Mobile Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-full bg-black/5 text-slate-900 border border-black/10"
+              className="md:hidden w-8 h-8 flex items-center justify-center rounded-[5px] bg-white text-slate-900 border border-black/25"
               aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -119,61 +205,89 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-40 bg-[#FFFDF5] md:hidden pt-24 px-6 flex flex-col justify-between pb-10 border-b-2 border-black"
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed inset-0 z-40 notebook-paper md:hidden pt-20 px-6 flex flex-col justify-between pb-10 border-b-2 border-black"
           >
             <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-black/10 pb-4">
-                <span className="text-xs uppercase tracking-widest text-slate-500 font-mono font-bold">
-                  {t.nav.menu}
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-slate-500">Language:</span>
-                  <button
-                    onClick={() => setLanguage('it')}
-                    className={`px-2 py-0.5 rounded font-mono text-xs font-bold ${
-                      language === 'it' ? 'bg-[#FDE047] border border-black' : 'text-slate-500'
-                    }`}
-                  >
-                    IT
-                  </button>
-                  <button
-                    onClick={() => setLanguage('en')}
-                    className={`px-2 py-0.5 rounded font-mono text-xs font-bold ${
-                      language === 'en' ? 'bg-[#FDE047] border border-black' : 'text-slate-500'
-                    }`}
-                  >
-                    EN
-                  </button>
+              <div className="flex items-center gap-3 pb-4 border-b border-black/15">
+                <img
+                  src={personal.avatar}
+                  alt={personal.name}
+                  className="w-11 h-11 rounded-full object-cover object-top border-2 border-black"
+                />
+                <div>
+                  <p className="font-syne font-extrabold text-base text-slate-900">
+                    {personal.name}
+                  </p>
+                  <p className="font-mono text-[11px] text-slate-500">
+                    Full-Stack Dev · Founder VibesOut
+                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4">
-                {navItems.map((item) => (
-                  <button
-                    key={item.label}
-                    onClick={() => handleNavClick(item.target)}
-                    className="text-left text-3xl font-syne font-bold text-slate-900 py-2 border-b border-black/10 flex items-center justify-between hover:text-[#2563EB] transition-colors"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight className="w-6 h-6 text-black/30" />
-                  </button>
-                ))}
+              <div className="flex flex-col gap-2">
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.target;
+                  return (
+                    <button
+                      key={item.target}
+                      onClick={() => handleNavClick(item.target)}
+                      className={`text-left text-2xl font-syne font-bold py-2.5 px-3 rounded-lg flex items-center justify-between transition-colors ${
+                        isActive
+                          ? 'bg-[#F4C430] text-black border border-black'
+                          : 'text-slate-900 hover:bg-black/5'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="w-5 h-5 opacity-60" />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div>
+            <div className="space-y-4">
+              <div className="flex items-center justify-center gap-3">
+                <a
+                  href="https://www.linkedin.com/in/danilo-mastropaolo-3a4498355"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full bg-[#F4C430] text-black border border-black flex items-center justify-center"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://www.instagram.com/danilo.mastropaolo"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full bg-[#F472B6] text-white border border-black flex items-center justify-center"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://github.com/danymastro"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full bg-[#22C55E] text-white border border-black flex items-center justify-center"
+                  aria-label="GitHub"
+                >
+                  <Github className="w-4 h-4" />
+                </a>
+              </div>
+
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenContact();
                 }}
-                className="w-full py-4 rounded-xl bg-black text-white font-bold text-base flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-lg bg-[#1A1918] text-white font-mono font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-black"
               >
+                <Heart className="w-4 h-4 fill-[#F4C430] text-[#F4C430]" />
                 <span>{t.nav.letsTalk}</span>
-                <ArrowUpRight className="w-5 h-5" />
               </button>
             </div>
           </motion.div>

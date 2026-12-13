@@ -78,6 +78,7 @@ export function Globe3D({
     shininess = 0.9,
     autoRotate = true,
     autoRotateSpeed = 0.35,
+    radius = 100,
   } = config;
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export function Globe3D({
     // Scene & Camera
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
-    camera.position.set(0, 0, 235);
+    camera.position.set(0, 0, 380);
     camera.lookAt(0, 0, 0);
 
     // Renderer (100% transparent)
@@ -131,12 +132,14 @@ export function Globe3D({
       })
       .catch((err) => console.warn('Could not load globe.json:', err));
 
-    // Group wrapper offset 3/4 to the right
+    // Group wrapper centered in the canvas
     const globeGroup = new THREE.Group();
-    globeGroup.position.set(34, 0, 0);
+    globeGroup.position.set(0, 0, 0);
+    // Scale so the configured radius is honoured (three-globe meshes are built at 100)
+    globeGroup.scale.setScalar(radius / 100);
     // Tilt so Europe and Italy face the camera initially
-    globeGroup.rotation.x = 0.35;
-    globeGroup.rotation.y = -1.65;
+    globeGroup.rotation.x = 0.72;
+    globeGroup.rotation.y = -1.0;
     globeGroup.add(globe);
     scene.add(globeGroup);
 
@@ -252,7 +255,7 @@ export function Globe3D({
       globeGroup.rotation.x += deltaY * 0.005;
 
       // Restrict vertical tilt
-      globeGroup.rotation.x = Math.max(-0.4, Math.min(0.8, globeGroup.rotation.x));
+      globeGroup.rotation.x = Math.max(-0.6, Math.min(1.2, globeGroup.rotation.x));
 
       previousPos = { x, y };
     };
@@ -284,7 +287,7 @@ export function Globe3D({
     const animate = () => {
       // Continuous Self-Rotation
       if (!isDragging && autoRotate) {
-        globeGroup.rotation.y += autoRotateSpeed * 0.004;
+        globeGroup.rotation.y += autoRotateSpeed * 0.002;
       }
 
       globeGroup.updateMatrixWorld(true);
@@ -343,7 +346,7 @@ export function Globe3D({
       window.removeEventListener("resize", onResize);
       renderer.dispose();
     };
-  }, [markers, pointLight, atmosphereColor, showAtmosphere, atmosphereAltitude, polygonColor, emissive, emissiveIntensity, shininess, autoRotate, autoRotateSpeed]);
+  }, [markers, pointLight, atmosphereColor, showAtmosphere, atmosphereAltitude, polygonColor, emissive, emissiveIntensity, shininess, autoRotate, autoRotateSpeed, radius]);
 
   return (
     <div

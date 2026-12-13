@@ -1,136 +1,263 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Github, Star, Lock } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ProjectMockup } from './ProjectMockup';
 import { DecryptedText } from './DecryptedText';
 
+gsap.registerPlugin(ScrollTrigger);
+
 interface SelectedWorksProps {
   onSelectProject: (project: Project) => void;
 }
 
+interface FolderTheme {
+  tabBg: string;
+  tabText: string;
+  bodyBg: string;
+  titleText: string;
+  mutedText: string;
+  pillBg: string;
+  pillText: string;
+  dotColor: string;
+  linkBorder: string;
+  tabOffsetClass: string;
+}
+
+const FOLDER_THEMES: FolderTheme[] = [
+  // Project 01 — Deep Charcoal (like "Tandem" in reference)
+  {
+    tabBg: '#2563EB',
+    tabText: '#FFFFFF',
+    bodyBg: '#181715',
+    titleText: '#FAF9F5',
+    mutedText: 'rgba(250,249,245,0.72)',
+    pillBg: 'rgba(255,255,255,0.1)',
+    pillText: '#FAF9F5',
+    dotColor: '#D0FF71',
+    linkBorder: 'rgba(250,249,245,0.4)',
+    tabOffsetClass: 'ml-0 sm:ml-4',
+  },
+  // Project 02 — Warm Golden Yellow (like "Forge" in reference)
+  {
+    tabBg: '#F4C430',
+    tabText: '#1A1918',
+    bodyBg: '#F4C430',
+    titleText: '#1A1918',
+    mutedText: 'rgba(26,25,24,0.78)',
+    pillBg: 'rgba(26,25,24,0.1)',
+    pillText: '#1A1918',
+    dotColor: '#1A1918',
+    linkBorder: 'rgba(26,25,24,0.45)',
+    tabOffsetClass: 'ml-4 sm:ml-44',
+  },
+  // Project 03 — Deep Forest Teal
+  {
+    tabBg: '#0F3D3E',
+    tabText: '#FFFFFF',
+    bodyBg: '#0F3D3E',
+    titleText: '#FAF9F5',
+    mutedText: 'rgba(250,249,245,0.75)',
+    pillBg: 'rgba(255,255,255,0.12)',
+    pillText: '#FAF9F5',
+    dotColor: '#5EEAD4',
+    linkBorder: 'rgba(250,249,245,0.45)',
+    tabOffsetClass: 'ml-8 sm:ml-80',
+  },
+  // Project 04 — Soft Editorial Sage
+  {
+    tabBg: '#D8EFE5',
+    tabText: '#134E4A',
+    bodyBg: '#D8EFE5',
+    titleText: '#134E4A',
+    mutedText: 'rgba(19,78,74,0.78)',
+    pillBg: 'rgba(19,78,74,0.1)',
+    pillText: '#134E4A',
+    dotColor: '#134E4A',
+    linkBorder: 'rgba(19,78,74,0.45)',
+    tabOffsetClass: 'ml-2 sm:ml-24',
+  },
+];
+
 export const SelectedWorks: React.FC<SelectedWorksProps> = ({ onSelectProject }) => {
   const { projects } = PORTFOLIO_DATA;
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isIt = language === 'it';
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.work-folder-card').forEach((card, i) => {
+        gsap.fromTo(
+          card,
+          { y: 55, scale: 0.97 },
+          {
+            y: 0,
+            scale: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              end: 'top 50%',
+              scrub: 0.8,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [projects.length]);
 
   return (
-    <section id="work" className="py-24 sm:py-32 px-4 sm:px-8 bg-white relative border-b-4 border-black">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-20 gap-6">
+    <section ref={sectionRef} id="work" className="py-16 sm:py-24 px-4 sm:px-8 notebook-paper relative">
+      <div className="max-w-6xl mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 sm:mb-16 gap-5">
           <div>
-            <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="inline-block px-3 py-1 rounded-full bg-[#FDE047] border-2 border-black text-[10px] font-mono font-bold uppercase tracking-[0.2em] mb-6 neo-shadow-sm"
-            >
-              {t.works.eyebrow}
-            </motion.span>
-
-            <h2 className="text-4xl sm:text-7xl md:text-8xl font-extrabold font-syne tracking-tighter text-slate-900 leading-none">
-              {t.works.titleMain} <br />
+            <span className="inline-block font-hand text-xl sm:text-2xl text-slate-600 -rotate-2 mb-1">
+              {isIt ? 'i miei lavori selezionati ↓' : 'selected projects ↓'}
+            </span>
+            <h2 className="text-4xl sm:text-6xl font-extrabold font-syne tracking-tighter text-[#1A1918] leading-[0.95]">
+              {t.works.titleMain}{' '}
               <span className="text-[#2563EB]">{t.works.titleHighlight}</span>
             </h2>
           </div>
 
-          <p className="text-base sm:text-lg font-medium text-slate-600 max-w-md md:text-right leading-relaxed">
+          <p className="text-sm sm:text-base font-medium text-slate-600 max-w-md md:text-right leading-relaxed">
             {t.works.subtitle}
           </p>
         </div>
 
-        {/* Projects */}
-        <div className="flex flex-col gap-24 sm:gap-32">
+        {/* Stacked Manila Folder Cards */}
+        <div className="flex flex-col">
           {projects.map((project, idx) => {
             const copy = t.works.projects[project.id];
             if (!copy) return null;
 
-            const isEven = idx % 2 === 0;
+            const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
             const isProduct = project.kind === 'product';
             const isStealth = project.id === 'spotdiary';
+            const projectNum = String(idx + 1).padStart(2, '0');
 
             return (
-              <motion.div
+              <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.6 }}
-                className="project-card group relative w-full lg:w-11/12 mx-auto"
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.5, delay: idx * 0.05 }}
+                className={`work-folder-card relative group will-change-transform ${idx > 0 ? '-mt-5 sm:-mt-7' : ''}`}
+                style={{ zIndex: idx + 1 }}
               >
-                {/* Offset accent block */}
+                {/* Folder Tab */}
+                <div className={`flex items-end ${theme.tabOffsetClass}`}>
+                  <button
+                    onClick={() => onSelectProject(project)}
+                    className="folder-tab px-6 sm:px-8 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-transform group-hover:-translate-y-0.5"
+                    style={{
+                      backgroundColor: theme.tabBg,
+                      color: theme.tabText,
+                    }}
+                  >
+                    <span>+ PROJECT {projectNum}</span>
+                  </button>
+                </div>
+
+                {/* Folder Body */}
                 <div
-                  className={`absolute inset-0 rounded-3xl border-2 border-black transform ${project.rotation} ${project.hoverRotation} transition-transform duration-500 z-0`}
-                  style={{ backgroundColor: project.accentColor }}
-                />
-
-                <div className="relative bg-white rounded-3xl border-2 border-black p-6 sm:p-10 z-10 transition-transform duration-500 group-hover:-translate-y-2 group-hover:-translate-x-2 neo-shadow">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    {/* Visual Mockup Preview */}
-                    <div className={`lg:col-span-6 ${isEven ? '' : 'lg:order-2'}`}>
-                      <div
-                        onClick={() => onSelectProject(project)}
-                        className="aspect-video rounded-2xl overflow-hidden relative group-hover:scale-[1.02] transition-transform duration-500 cursor-pointer shadow-sm group/card flex items-center justify-center bg-transparent"
-                      >
-                        {/* Custom Rich UI Mockup */}
-                        <ProjectMockup projectId={project.id} />
-
-                        {/* Interactive overlay on hover */}
-                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/card:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                          <span className="px-4 py-2 rounded-full bg-black text-white font-mono text-xs font-bold neo-shadow-sm">
-                            {t.works.exploreCaseStudy}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Info Side */}
-                    <div className={`lg:col-span-6 space-y-6 ${isEven ? '' : 'lg:order-1'}`}>
-                      <div>
-                        {/* Category & Badge Tags */}
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          <span className="px-3.5 py-1 bg-black text-white text-xs font-bold font-mono uppercase tracking-wider rounded-full">
-                            {copy.category}
-                          </span>
+                  className="rounded-t-xl rounded-b-2xl p-6 sm:p-10 md:p-12 shadow-[0_-4px_24px_rgba(0,0,0,0.12)] border border-black/15 transition-transform duration-300 group-hover:-translate-y-1.5"
+                  style={{ backgroundColor: theme.bodyBg }}
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                    {/* Left Info Column */}
+                    <div className="lg:col-span-5 space-y-5">
+                      {/* Year & Category */}
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest"
+                          style={{ color: theme.mutedText }}
+                        >
                           <span
-                            className="px-3.5 py-1 text-xs font-bold font-mono uppercase tracking-wider rounded-full border-2 border-black flex items-center gap-1.5 text-black"
-                            style={{ backgroundColor: project.accentColor }}
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: theme.dotColor }}
+                          />
+                          {project.year}
+                        </span>
+                        <span
+                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider"
+                          style={{
+                            backgroundColor: theme.pillBg,
+                            color: theme.pillText,
+                          }}
+                        >
+                          {copy.category}
+                        </span>
+                        {isStealth && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase"
+                            style={{
+                              backgroundColor: theme.pillBg,
+                              color: theme.pillText,
+                            }}
                           >
-                            {isStealth ? (
-                              <Lock className="w-3 h-3 text-black" />
-                            ) : (
-                              <Star className="w-3 h-3 fill-black" />
-                            )}
-                            {copy.badge}
+                            <Lock className="w-2.5 h-2.5" />
+                            Stealth
                           </span>
-                          <span className="px-3.5 py-1 bg-transparent border-2 border-black text-black text-xs font-bold font-mono tracking-wider rounded-full">
-                            {project.year}
-                          </span>
-                        </div>
-
-                        {/* Project Title (Decrypted Animation for stealth project) */}
-                        <h3 className="text-3xl sm:text-5xl font-extrabold font-syne tracking-tighter text-slate-900 mb-3 flex items-center gap-2">
-                          {isStealth ? (
-                            <DecryptedText className="text-3xl sm:text-5xl text-slate-900" />
-                          ) : (
-                            copy.title
-                          )}
-                        </h3>
-
-                        <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-                          {copy.subtitle}
-                        </p>
+                        )}
                       </div>
 
-                      {/* Actions */}
+                      {/* Project Title */}
+                      <h3
+                        className="text-3xl sm:text-5xl font-extrabold font-syne tracking-tight leading-none"
+                        style={{ color: theme.titleText }}
+                      >
+                        {isStealth ? (
+                          <DecryptedText className="text-3xl sm:text-5xl text-[#FAF9F5]" />
+                        ) : (
+                          copy.title
+                        )}
+                      </h3>
+
+                      {/* Subtitle */}
+                      <p
+                        className="text-sm sm:text-base leading-relaxed"
+                        style={{ color: theme.mutedText }}
+                      >
+                        {copy.subtitle}
+                      </p>
+
+                      {/* Stack pills */}
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {project.stack.slice(0, 4).map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2.5 py-1 rounded text-[10px] font-mono font-semibold"
+                            style={{
+                              backgroundColor: theme.pillBg,
+                              color: theme.pillText,
+                            }}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* CTA Links */}
                       <div className="pt-2 flex flex-wrap items-center gap-5">
                         <button
                           onClick={() => onSelectProject(project)}
-                          className="flex items-center gap-2 text-lg sm:text-xl font-bold font-syne underline decoration-2 underline-offset-4 hover:text-[#2563EB] transition-colors"
+                          className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest pb-1 border-b hover:opacity-80 transition-opacity"
+                          style={{
+                            color: theme.titleText,
+                            borderColor: theme.linkBorder,
+                          }}
                         >
-                          <span>{t.works.caseStudyBtn}</span>
-                          <ArrowUpRight className="w-5 h-5 stroke-[2.5]" />
+                          <span>{isIt ? 'VEDI PROGETTO' : 'VIEW PROJECT'}</span>
+                          <ArrowUpRight className="w-4 h-4" />
                         </button>
 
                         {!isStealth && isProduct && (
@@ -138,23 +265,45 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ onSelectProject })
                             href={project.liveUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-1.5 text-sm font-bold font-mono text-slate-600 hover:text-black transition-colors"
+                            className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider opacity-75 hover:opacity-100 transition-opacity"
+                            style={{ color: theme.titleText }}
                           >
                             <span>{t.works.liveProject}</span>
-                            <ArrowUpRight className="w-4 h-4" />
+                            <ArrowUpRight className="w-3.5 h-3.5" />
                           </a>
                         )}
                       </div>
                     </div>
+
+                    {/* Right Preview Mockup with Masking Tape Corners */}
+                    <div className="lg:col-span-7">
+                      <div className="relative">
+                        {/* Translucent tape strips (inspired by screenshot) */}
+                        <span className="hidden sm:block absolute -top-2.5 left-5 w-14 h-4 bg-white/55 -rotate-6 z-20 pointer-events-none backdrop-blur-[1px]" />
+                        <span className="hidden sm:block absolute -top-2.5 right-5 w-14 h-4 bg-white/55 rotate-6 z-20 pointer-events-none backdrop-blur-[1px]" />
+
+                        <div
+                          onClick={() => onSelectProject(project)}
+                          className="aspect-video rounded-xl overflow-hidden relative cursor-pointer border-2 border-black/25 shadow-xl group/preview bg-black/10"
+                        >
+                          <ProjectMockup projectId={project.id} />
+
+                          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                            <span className="px-4 py-2 rounded-full bg-black text-white font-mono text-xs font-bold">
+                              {t.works.exploreCaseStudy}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>
 
-        {/* Note */}
-        <p className="mt-16 text-center text-xs sm:text-sm font-mono text-slate-400 max-w-2xl mx-auto">
+        <p className="mt-12 text-center text-xs sm:text-sm font-mono text-slate-500 max-w-2xl mx-auto">
           {t.works.blueprintNote}
         </p>
       </div>

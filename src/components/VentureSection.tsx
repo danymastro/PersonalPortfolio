@@ -220,7 +220,7 @@ export const VentureSection: React.FC = () => {
             ))}
           </ul>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-4">
             <a
               href={venture.url}
               target="_blank"
@@ -230,6 +230,23 @@ export const VentureSection: React.FC = () => {
               <span>{t.venture.visitCta}</span>
               <ArrowUpRight className="w-5 h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
+
+            {/* Real Web Summit ALPHA 2026 Badge Polaroid Strip (IMG_5814.HEIC) */}
+            <div className="inline-flex items-center gap-3 px-3 py-2 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-xs">
+              <img
+                src={PORTFOLIO_DATA.personal.webSummitBadgePhoto}
+                alt="Web Summit ALPHA 2026 — Danilo Mastropaolo VibesOut"
+                className="w-11 h-14 rounded-lg object-cover object-bottom border border-white/30 rotate-[-4deg] hover:rotate-0 hover:scale-110 transition-transform"
+              />
+              <div className="text-left leading-tight">
+                <span className="block text-[10px] font-mono font-bold uppercase tracking-widest text-[#D0FF71]">
+                  Web Summit Lisbon
+                </span>
+                <span className="block text-xs font-bold text-white">
+                  ALPHA Startup 2026
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 

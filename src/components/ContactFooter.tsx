@@ -1,8 +1,9 @@
 import React from 'react';
-import { Mail, ArrowUpRight, ArrowUp } from 'lucide-react';
+import { ArrowUpRight, ArrowUp } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scrollToTarget } from './SmoothScrollProvider';
+import { BrutalistPostcardContact } from './BrutalistPostcardContact';
 
 interface FooterProps {
   onOpenContact: () => void;
@@ -10,58 +11,53 @@ interface FooterProps {
 
 export const ContactFooter: React.FC<FooterProps> = ({ onOpenContact }) => {
   const { personal } = PORTFOLIO_DATA;
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isIt = language === 'it';
 
   return (
     <footer
       id="contact"
-      className="bg-black text-[#FFFDF5] pt-24 pb-12 px-4 sm:px-8 rounded-t-[3rem] relative overflow-hidden mt-12"
+      className="bg-[#0E0F11] text-[#FFFDF5] pt-20 sm:pt-24 pb-12 px-4 sm:px-8 border-t-4 border-black relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-        
-        {/* Status Pill */}
-        <div className="mb-6">
-          <span className="px-4 py-2 border-2 border-white/20 bg-white/5 rounded-full text-xs font-mono font-bold uppercase tracking-widest text-[#4ADE80] flex items-center gap-2">
+      <div className="max-w-6xl mx-auto flex flex-col items-center text-center">
+        {/* Status Pill with Danilo Mini Profile Photo */}
+        <div className="mb-5 flex items-center gap-3">
+          <img
+            src={personal.avatar}
+            alt={personal.name}
+            className="w-10 h-10 rounded-full object-cover object-top border-2 border-[#FDE047]"
+          />
+          <span className="px-4 py-1.5 border-2 border-white/25 bg-white/5 rounded-full text-xs font-mono font-bold uppercase tracking-widest text-[#4ADE80] flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#4ADE80] animate-ping" />
             <span>{t.footer.availableBadge}</span>
           </span>
         </div>
 
-        {/* Massive Interactive Header */}
-        <h2
-          onClick={onOpenContact}
-          className="text-[8.5vw] xs:text-[9vw] sm:text-[11vw] md:text-[10vw] lg:text-[9.5vw] xl:text-[9vw] leading-[0.9] font-extrabold tracking-tighter font-syne mb-8 hover:text-[#FDE047] transition-colors duration-300 cursor-pointer select-none whitespace-nowrap"
-        >
+        {/* Bold Brutalist Heading */}
+        <h2 className="text-4xl sm:text-7xl font-extrabold tracking-tighter font-syne mb-4 leading-none">
           {t.footer.letsTalk}
         </h2>
 
-        <p className="max-w-xl text-base sm:text-lg text-gray-400 mb-6 font-medium">
-          {t.footer.description}
+        <p className="max-w-xl text-sm sm:text-base text-gray-300 mb-10 font-medium">
+          {isIt
+            ? 'App, piattaforme, video, grafiche o firmware: mandami una cartolina qui sotto e ti rispondo entro 24 ore.'
+            : 'Apps, platforms, video, graphics, or hardware firmware — send me a postcard below and I’ll reply within 24 hours.'}
         </p>
 
-        <p className="mb-10 text-sm sm:text-base font-mono font-bold text-[#FDE047] tracking-tight">
-          {t.footer.prompt}
-        </p>
+        {/* Neo-Brutalist 3D Earth Folding Postcard Contact Widget */}
+        <BrutalistPostcardContact />
 
+        {/* Optional Full Brief Modal Trigger */}
         <button
           onClick={onOpenContact}
-          className="mb-8 inline-flex items-center gap-2 px-8 py-4 bg-[#FDE047] text-black border-2 border-black font-extrabold text-base sm:text-lg rounded-full hover:bg-white transition-colors"
+          className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-[#FDE047] text-white hover:text-black border-2 border-white/25 hover:border-black font-mono font-bold text-xs uppercase tracking-wider rounded-full transition-colors"
         >
-          <span>{t.contactModal.title}</span>
-          <ArrowUpRight className="w-5 h-5" />
+          <span>{isIt ? 'Oppure apri il form completo' : 'Or open the full brief form'}</span>
+          <ArrowUpRight className="w-4 h-4" />
         </button>
 
-        {/* Big Email Button */}
-        <a
-          href={`mailto:${personal.email}`}
-          className="inline-flex items-center gap-3 px-6 sm:px-10 py-3.5 sm:py-5 bg-[#2563EB] text-white font-extrabold text-sm sm:text-xl rounded-full hover:scale-105 hover:bg-[#FDE047] hover:text-black transition-all duration-300 border-2 border-white/20 shadow-2xl active:scale-95 max-w-full"
-        >
-          <span className="truncate">{personal.email}</span>
-          <Mail className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-        </a>
-
         {/* Divider */}
-        <div className="w-full h-px bg-white/15 my-16" />
+        <div className="w-full h-px bg-white/15 my-14" />
 
         {/* Bottom Footer Bar */}
         <div className="w-full flex flex-col md:flex-row justify-between items-center gap-6 text-sm font-medium text-gray-400">
@@ -84,13 +80,12 @@ export const ContactFooter: React.FC<FooterProps> = ({ onOpenContact }) => {
 
           <button
             onClick={() => scrollToTarget('#hero')}
-            className="p-2.5 rounded-full border border-white/20 bg-white/10 text-white hover:bg-[#FDE047] hover:text-black transition-all"
+            className="p-2.5 rounded-full border-2 border-white/25 bg-white/10 text-white hover:bg-[#FDE047] hover:text-black hover:border-black transition-all"
             aria-label={t.footer.backToTop}
           >
             <ArrowUp className="w-4 h-4" />
           </button>
         </div>
-
       </div>
     </footer>
   );

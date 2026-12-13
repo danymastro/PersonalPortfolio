@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2E4C"/>
+      <stop offset="100%" stop-color="#0E1726"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D0FF71"/>
+      <stop offset="100%" stop-color="#FFD23F"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="rgba(255,248,236,0.14)" stroke-width="1.5"/>
+  <!-- Bold geometric DM monogram -->
+  <path d="M13 20h10.5c6.8 0 11 4.4 11 12s-4.2 12-11 12H13V20zm6.2 5.2v13.6h4c3.3 0 5.1-2.3 5.1-6.8s-1.8-6.8-5.1-6.8h-4z" fill="#FFF8EC"/>
+  <path d="M36 44V20h6.2l4.8 11.4L51.8 20H58v24h-5.6V31.2l-3.6 8.4h-3.6l-3.6-8.4V44H36z" fill="url(#accent)"/>
+  <!-- Subtle spark dot -->
+  <circle cx="52.5" cy="12.5" r="3" fill="#FF6B4A"/>
+</svg>
