@@ -4,6 +4,8 @@ import { initRestyleEngine } from './restyleEngine';
 import { GsapStackSection } from './components/GsapStackSection';
 import { DaniloLanyard } from './components/DaniloLanyard';
 import { AirMailContact } from './components/AirMailContact';
+import { ProjectsFolders } from './components/ProjectsFolders';
+import { HERO_ART_HTML, HERO_DECO_HTML } from './heroDoodles';
 
 class SafeBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -25,10 +27,6 @@ const STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2
 
 const PAGE_HTML = `
 <header class="bar">
-  <button class="np tour liquid-pill" id="np" type="button" aria-label="Riproduci Beat It di Michael Jackson" title="Beat It — Michael Jackson">
-    <span class="np-i np-cover" aria-hidden="true"><img src="/sounds/beat-it-cover.jpg" alt="" /></span>
-    <span class="np-t">Beat It · MJ</span>
-  </button>
   <button type="button" class="sfx-btn liquid-pill" id="sfxBtn" aria-pressed="true" aria-label="Effetti sonori attivi" title="Suoni on/off">
     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
     <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
@@ -58,9 +56,10 @@ const PAGE_HTML = `
 
 <main>
 <!-- 1 · THE VALLEY -->
-<section class="valley" id="top" aria-label="La valle">
+<section class="valley v2" id="top" aria-label="La valle">
   <div class="stage" id="stage">
     <div class="ph-hero" aria-hidden="true"></div>
+    ${HERO_ART_HTML}
     <canvas class="gl-plate" id="glPlate" aria-hidden="true"></canvas>
     <div class="cam" id="cam">
       <div class="scene" id="scene">
@@ -120,10 +119,11 @@ const PAGE_HTML = `
         hey, sono Danilo
       </p>
       <h1>
-        <span class="ln"><span>Trasformo problemi</span></span>
+        <span class="ln"><span>Trasformo <span class="w-pb">problemi</span></span></span>
         <span class="ln" style="--dl:1.9s"><span>in <span class="rq b-sun" style="--b:${BRUSH_SUN}">soluzioni vere.</span></span></span>
       </h1>
       <p class="sub">Tramite codice, siti, app, video, grafiche e automazioni AI <span class="br">per costruire prodotti e rendere automatica la tua azienda.</span></p>
+      ${HERO_DECO_HTML}
     </div>
     <div class="scroll-cue" id="cue"><i></i>scorri per entrare</div>
 
@@ -217,8 +217,7 @@ const PAGE_HTML = `
         <a class="bh-cta" href="mailto:danilo.mastropaolo05@gmail.com" data-book><i></i>Prenota una call gratuita ↗</a>
       </div>
     </div>
-    <div class="brand-car"><div class="brand-row" id="brandRow"></div><button type="button" class="bnav prev" id="bPrev" aria-label="Progetto precedente">←</button><button type="button" class="bnav next" id="bNext" aria-label="Progetto successivo">→</button></div>
-    <div class="brand-prog"><i id="brandProg"></i></div>
+    <div id="brandFolderMount"></div>
   </div>
 </section>
 
@@ -429,7 +428,8 @@ export function App() {
     stack: HTMLElement | null;
     badge: HTMLElement | null;
     airmail: HTMLElement | null;
-  }>({ stack: null, badge: null, airmail: null });
+    folders: HTMLElement | null;
+  }>({ stack: null, badge: null, airmail: null, folders: null });
 
   useEffect(() => {
     if (initializedRef.current) return;
@@ -439,6 +439,7 @@ export function App() {
       stack: document.getElementById('gsapStackMount'),
       badge: document.getElementById('eventBadgeMount'),
       airmail: document.getElementById('airMailMount'),
+      folders: document.getElementById('brandFolderMount'),
     });
   }, []);
 
@@ -446,6 +447,7 @@ export function App() {
     <>
       <div dangerouslySetInnerHTML={{ __html: PAGE_HTML }} />
       {mounts.stack && createPortal(<GsapStackSection />, mounts.stack)}
+      {mounts.folders && createPortal(<SafeBoundary><ProjectsFolders /></SafeBoundary>, mounts.folders)}
       {mounts.badge &&
         createPortal(
           <SafeBoundary>

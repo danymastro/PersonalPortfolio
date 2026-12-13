@@ -36,8 +36,117 @@
         } catch (_) {}
       })();
     </script>
+      <link rel="preload" as="font" type="font/woff2" crossorigin href="/restyle/unbounded-900.woff2" />
+    <link rel="preload" as="image" href="/restyle/cloud.svg" />
+    <style>
+      /* loader: un cielo che si alza lasciando una scia di nuvole, come quelle del footer */
+      #boot{position:fixed;inset:0;z-index:99999;background:linear-gradient(180deg,#2F7FD8 0%,#6FB2F0 60%,#9FD3FF 100%);touch-action:none;will-change:transform;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+      html[data-theme="dark"] #boot{background:linear-gradient(180deg,#0E1A33 0%,#1B3157 65%,#2C4C80 100%)}
+      #boot.up{transform:translateY(calc(-100% - 34vh))}
+      #boot img{position:absolute;display:block;pointer-events:none}
+      html[data-theme="dark"] #boot img{filter:brightness(.4) saturate(.6)}
+      /* nuvole che attraversano il cielo a velocità diverse (parallasse) */
+      #boot .cd{left:0;animation:bootfly 11s linear infinite}
+      #boot .cd.s{animation-duration:7.5s}
+      #boot .cd.l{animation-duration:16s}
+      @keyframes bootfly{from{transform:translateX(-60vw)}to{transform:translateX(115vw)}}
+      /* giorno: sole che pulsa; notte: luna, stelle che brillano e una stella cadente */
+      #boot .sun{position:absolute;right:11%;top:9%;width:clamp(90px,15vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFF7CF 0 34%,rgba(255,238,160,.6) 38%,rgba(255,238,160,0) 70%);animation:bootsun 2.4s ease-in-out infinite alternate}
+      @keyframes bootsun{from{transform:scale(.92);opacity:.85}to{transform:scale(1.1);opacity:1}}
+      #boot .moon,#boot .stars,#boot .shoot{display:none}
+      html[data-theme="dark"] #boot .sun{display:none}
+      html[data-theme="dark"] #boot .moon{display:block;position:absolute;right:13%;top:11%;width:clamp(46px,7vw,88px);aspect-ratio:1;border-radius:50%;box-shadow:inset -.32em .1em 0 0 #F6F2DD;font-size:clamp(46px,7vw,88px);filter:drop-shadow(0 0 18px rgba(246,242,221,.55));animation:bootsun 3s ease-in-out infinite alternate}
+      html[data-theme="dark"] #boot .stars{display:block;position:absolute;inset:0}
+      #boot .stars i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:transparent;animation:bootstar 1.7s ease-in-out infinite alternate}
+      #boot .stars i.b{animation-duration:2.6s;animation-delay:-.9s;width:4px;height:4px}
+      @keyframes bootstar{from{opacity:.25}to{opacity:1}}
+      html[data-theme="dark"] #boot .shoot{display:block;position:absolute;left:18%;top:14%;width:clamp(80px,12vw,160px);height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(24deg);opacity:0;animation:bootshoot 1.9s ease-in .35s infinite}
+      @keyframes bootshoot{0%{opacity:0;transform:translate(0,0) rotate(24deg)}8%{opacity:1}55%{opacity:0;transform:translate(34vw,15vw) rotate(24deg)}100%{opacity:0;transform:translate(34vw,15vw) rotate(24deg)}}
+      #boot .bank{position:absolute;left:0;right:0;top:100%;height:34vh;pointer-events:none}
+      #boot .bank img{bottom:auto;top:-9vh}
+      #boot .bn{position:absolute;left:0;right:0;top:50%;margin:0;transform:translateY(-50%);text-align:center;font:900 clamp(32px,7.2vw,92px)/1.02 Unbounded,system-ui,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 6px 30px rgba(14,40,90,.28);opacity:0}
+      #boot.on .bn{animation:bootname .8s cubic-bezier(.2,.8,.2,1) forwards}
+      @keyframes bootname{from{opacity:0;transform:translateY(calc(-50% + 22px))}to{opacity:1;transform:translateY(-50%)}}
+      #boot .bs{position:absolute;left:0;right:0;top:calc(50% + clamp(32px,7.2vw,92px) * 1.45);text-align:center;font:400 clamp(15px,1.5vw,20px)/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(14,40,90,.65),0 0 2px rgba(14,40,90,.4);opacity:0}
+      #boot.on .bs{animation:bootfade .6s ease .45s forwards}
+      @keyframes bootfade{to{opacity:1}}
+      @media (prefers-reduced-motion:reduce){#boot{transition:opacity .3s}#boot.up{transform:none;opacity:0}#boot .cd,#boot .sun,#boot .moon,#boot .stars i,#boot .shoot{animation:none}#boot.on .bn{animation-duration:.01s}}
+    </style>
+    <script>
+      /* il sito parte solo dopo il loader; se qualcosa si rompe, parte comunque dopo 5s */
+      (function () {
+        var d = document, h = d.documentElement;
+        h.classList.add('booting');
+        var cleaned = false;
+        function clean() {
+          if (cleaned) return;
+          cleaned = true;
+          h.classList.add('hero-go');
+          h.classList.remove('booting');
+          var b = d.getElementById('boot');
+          if (b) b.remove();
+          scrollTo(0, 0);
+        }
+        window.__bootFail = setTimeout(function () {
+          window.dispatchEvent(new Event('hero:prep'));
+          clean();
+        }, 5000);
+        d.addEventListener('DOMContentLoaded', function () {
+          var b = d.getElementById('boot');
+          if (!b) return;
+          var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+          /* il titolo usa Unbounded con font-display:block: aspettiamo che sia pronto, così la hero parte già "precaricata" */
+          var fontP = Promise.race([d.fonts.load('900 64px Unbounded'), sleep(1800)]).then(function () { b.classList.add('on'); });
+          var minP = fontP.then(function () { return sleep(reduce ? 250 : 1400); });
+          var engineP = new Promise(function (r) {
+            if (window.__heroReady) r();
+            else window.addEventListener('hero:ready', r, { once: true });
+          });
+          var went = false;
+          function go() {
+            if (went) return;
+            went = true;
+            window.dispatchEvent(new Event('hero:prep')); /* misura fresca di cerchio e note */
+            b.classList.add('up');
+            setTimeout(function () { h.classList.add('hero-go'); }, reduce ? 0 : 380);
+            setTimeout(function () { clearTimeout(window.__bootFail); clean(); }, reduce ? 400 : 1250);
+          }
+          Promise.all([minP, engineP, d.fonts.ready]).then(go);
+          setTimeout(go, 3200);
+        });
+      })();
+    </script>
   </head>
   <body>
+    <div id="boot" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="moon"></div>
+      <div class="stars"><i></i><i class="b"></i></div>
+      <div class="shoot"></div>
+      <img class="cd l" src="/restyle/cloud.svg" alt="" style="top:8%;width:min(46%,520px);opacity:.7;animation-delay:-4s" />
+      <img class="cd" src="/restyle/cloud.svg" alt="" style="top:30%;width:min(58%,680px);opacity:.88;animation-delay:-8s" />
+      <img class="cd s" src="/restyle/cloud.svg" alt="" style="top:58%;width:min(64%,760px);opacity:.9;animation-delay:-2s" />
+      <img class="cd l" src="/restyle/cloud.svg" alt="" style="top:74%;width:min(40%,460px);opacity:.75;animation-delay:-11s" />
+      <h1 class="bn">Danilo<br />Mastropaolo</h1>
+      <div class="bs">Full-Stack Creator</div>
+      <div class="bank">
+        <img src="/restyle/cloud.svg" alt="" style="left:-14%;width:min(62%,760px)" />
+        <img src="/restyle/cloud.svg" alt="" style="right:-16%;width:min(66%,800px);transform:scaleX(-1)" />
+        <img src="/restyle/cloud.svg" alt="" style="left:50%;margin-left:max(-35%,-430px);width:min(70%,860px);top:-2vh" />
+      </div>
+    </div>
+    <script>
+      /* stelle del cielo notturno: 2 livelli di puntini (box-shadow) che brillano a ritmi diversi */
+      (function () {
+        var els = document.querySelectorAll('#boot .stars i');
+        for (var k = 0; k < els.length; k++) {
+          var n = k ? 18 : 34, sh = [];
+          for (var i = 0; i < n; i++) sh.push(((Math.random() * 100).toFixed(1)) + 'vw ' + ((Math.random() * 78).toFixed(1)) + 'vh 0 ' + (k ? '0' : '-.2px') + ' #fff');
+          els[k].style.boxShadow = sh.join(',');
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

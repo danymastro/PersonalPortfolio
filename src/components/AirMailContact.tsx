@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, useTexture } from '@react-three/drei';
@@ -265,6 +265,72 @@ interface GlobeSceneProps {
   foldProgressRef: React.MutableRefObject<number>;
   positionProgressRef: React.MutableRefObject<number>;
   flightProgressRef: React.MutableRefObject<number>;
+}
+
+/**
+ * Canvas WebGL "gentile" con la memoria dei telefoni:
+ *  - viene montato solo quando la sezione è vicina al viewport (niente 2° contesto WebGL + texture al load)
+ *  - si mette in pausa (frameloop "never") appena esce dallo schermo o la tab è in background
+ *  - DPR limitato e antialias spento su mobile
+ *  - se il browser perde il contesto WebGL (tipico su iOS) lo ricrea invece di lasciare un riquadro vuoto
+ */
+function LazyGlobeCanvas({ children }: { children: React.ReactNode }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [epoch, setEpoch] = useState(0);
+  const small = typeof window !== 'undefined' && window.innerWidth < 860;
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+      setNear(true);
+      setVisible(true);
+      return;
+    }
+    const nearIo = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          nearIo.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    const visIo = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '80px 0px' });
+    nearIo.observe(el);
+    visIo.observe(el);
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      nearIo.disconnect();
+      visIo.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
+  return (
+    <div ref={boxRef} style={{ width: '100%', height: '100%' }}>
+      {near && (
+        <Canvas
+          key={epoch}
+          frameloop={visible && tabVisible ? 'always' : 'never'}
+          dpr={[1, small ? 1.5 : 2]}
+          camera={{ position: [0, 0.25, 5.75], fov: 36 }}
+          gl={{ alpha: true, antialias: !small, powerPreference: small ? 'low-power' : 'default' }}
+          onCreated={({ gl }) => {
+            const c = gl.domElement;
+            c.addEventListener('webglcontextlost', (ev) => ev.preventDefault(), false);
+            c.addEventListener('webglcontextrestored', () => setEpoch((n) => n + 1), false);
+          }}
+        >
+          {children}
+        </Canvas>
+      )}
+    </div>
+  );
 }
 
 function GlobeScene({ location, phase, foldProgressRef, positionProgressRef, flightProgressRef }: GlobeSceneProps) {
@@ -611,7 +677,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
     <div className="am-wrap">
       <div className="am-stage">
         <div className="am-globe-box">
-          <Canvas camera={{ position: [0, 0.25, 5.75], fov: 36 }} gl={{ alpha: true, antialias: true }}>
+          <LazyGlobeCanvas>
             <GlobeScene
               location={location}
               phase={phase}
@@ -619,7 +685,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
               positionProgressRef={positionProgressRef}
               flightProgressRef={flightProgressRef}
             />
-          </Canvas>
+          </LazyGlobeCanvas>
         </div>
 
         {/* Floating Perforated AirMail Postcard (cross-fades seamlessly into 3D Origami sheet) */}

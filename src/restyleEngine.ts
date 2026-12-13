@@ -488,6 +488,8 @@ export function initRestyleEngine(): void {
   /* =========================================================
      1 · THE VALLEY
      ========================================================= */
+  /* Header v2 (collage). Metti false per riavere la valle 3D originale. */
+  const HERO_V2 = true;
   const heroScrim = $('#heroScrim'),
     stage = $('#stage'),
     cam = $('#cam'),
@@ -547,6 +549,7 @@ export function initRestyleEngine(): void {
   const gain = (e: number, d: number) => 1 + e * (0.02 + d * 0.12);
 
   setTimeout(function initGL() {
+    if (HERO_V2) return;
     if (matchMedia('(max-width: 859px)').matches) {
       addEventListener('resize', () => {
         if (!gl && innerWidth >= 860) initGL();
@@ -991,6 +994,7 @@ void main() {
 
   const phHero = $('.ph-hero');
   function frameValley(dt, y) {
+    if (HERO_V2) return;
     pV = clamp((y - vTop) / Math.max(1, vRange));
     if (focusId && pV > 0.04) unfocus();
     /* phones: the hero isn't pinned, so drive the same fade-out from the real scroll */
@@ -2225,92 +2229,7 @@ void main() {
     if (e.key === 'Escape' && picked) closeCase();
   });
 
-  /* =========================================================
-     4b · BRAND & WEB CAROUSEL (Board orizzontale con PREVIEW LIVE)
-     ========================================================= */
-  const SITES = [
-    {
-      name: 'VibesOut',
-      url: 'vibesout.com',
-      href: 'https://vibesout.com',
-      live: true,
-      kind: 'Startup · App & Web',
-      dy: 14,
-      r: 1.2,
-      st: '<span class="stk pill" style="left:-16px;top:-18px;transform:rotate(-6deg)">live ↗</span>'
-    },
-    {
-      name: 'Tropical On Tour',
-      url: 'tropicalontour.com',
-      href: 'https://tropicalontour.com/',
-      live: true,
-      kind: 'Travel & Events · Web',
-      dy: -10,
-      r: -1.1,
-      st: '<span class="stk pill" style="right:-18px;top:-18px;transform:rotate(6deg)">live ↗</span>'
-    },
-    {
-      name: 'Dottor Di Fonza',
-      url: 'dottordifonza.com',
-      href: 'https://dottordifonza.com',
-      live: true,
-      kind: 'Fitness & Longevity · Web',
-      dy: 18,
-      r: 1.3,
-      st: '<span class="stk tape" style="left:34%;top:-14px;transform:rotate(-4deg)"></span>'
-    },
-    {
-      name: 'Budokan Karate',
-      url: 'karatecampobasso.it',
-      href: 'https://karatecampobasso.it/',
-      live: true,
-      kind: 'Gestionale & CMS · Web',
-      dy: -16,
-      r: -1.4,
-      st: '<span class="stk round" style="--sc:#F97316;left:-24px;top:-26px;transform:rotate(-10deg)">made<br>with ♥</span>'
-    },
-    {
-      name: 'VibesOut Motion & 3D',
-      url: 'vibesout.com · Motion',
-      href: 'https://vibesout.com',
-      video: '/MascotteAnimata_VibesOut.mp4',
-      kind: 'Video, Motion Graphics & 3D',
-      dy: 12,
-      r: 1.1,
-      st: '<span class="stk tape" style="right:18%;top:-14px;transform:rotate(6deg);background:rgba(159,211,255,.85)"></span>'
-    }
-  ];
-  const brandSec = $('#brand'),
-    brandRow = $('#brandRow');
-  brandRow.innerHTML = SITES.map((x) => {
-    const media = x.live
-      ? `<div class="page live-frame"><iframe src="${x.href}" title="Live preview di ${x.name}" loading="lazy" tabindex="-1"></iframe></div>`
-      : x.video
-      ? `<div class="page live-frame"><video src="${x.video}" autoplay loop muted playsinline></video></div>`
-      : `<div class="page"><img src="${x.img}" alt="${x.name}" loading="lazy"></div>`;
-    return `<a class="site" href="${x.href}" target="_blank" rel="noopener" style="--dy:${x.dy}px;--r:${x.r}deg"><div class="win"><div class="chrome"><i></i><i></i><i></i><span>${x.url}</span></div>${media}</div><div class="cap"><b>${x.name}</b><span>${x.kind} · visita live ↗</span></div></a>`;
-  }).join('');
-  let bTop = 0,
-    bRange = 1;
-  function layoutBrand() {
-    brandSec.classList.add('manual');
-    brandSec.style.height = '';
-    brandRow.style.transform = '';
-    bTop = top(brandSec);
-    bRange = 1;
-  }
-  const bStep = (d) => {
-    const c = brandRow.querySelector('.site');
-    brandRow.scrollBy({ left: d * (c ? c.offsetWidth + 40 : vw * 0.6), behavior: reduce ? 'auto' : 'smooth' });
-  };
-  $('#bPrev').addEventListener('click', () => bStep(-1));
-  $('#bNext').addEventListener('click', () => bStep(1));
-  const bEnds = () => {
-    $('#bPrev').disabled = brandRow.scrollLeft < 8;
-    $('#bNext').disabled = brandRow.scrollLeft > brandRow.scrollWidth - brandRow.clientWidth - 8;
-  };
-  brandRow.addEventListener('scroll', bEnds, { passive: true });
-  setTimeout(bEnds, 500);
+  /* 4b · Progetti: ora una griglia di cartelle React (ProjectsFolders.tsx) */
 
   /* =========================================================
      6 · MY STACK (powered by GsapStackSection.tsx + ScrollTrigger)
@@ -2333,9 +2252,13 @@ void main() {
     procLine.appendChild(n);
     pNodes.push(n);
   });
+  const pNodeTops: number[] = [];
   function layoutProc() {
     pTop = top(procLine);
-    if (mobile) return;
+    if (mobile) {
+      pNodes.forEach((n, i) => (pNodeTops[i] = top(n)));
+      return;
+    }
     const w = procLine.clientWidth,
       h = procLine.clientHeight,
       mid = h * 0.5,
@@ -2365,7 +2288,7 @@ void main() {
   function frameProc(y) {
     const q = clamp((y + vh * 0.8 - pTop) / (procLine.offsetHeight + vh * 0.35));
     if (!mobile && pLen) procFg.style.strokeDashoffset = (pLen * (1 - q)).toFixed(1);
-    pNodes.forEach((n, i) => n.classList.toggle('in', mobile ? n.getBoundingClientRect().top < vh * 0.85 : q > (i + 0.3) / PROC.length));
+    pNodes.forEach((n, i) => n.classList.toggle('in', mobile ? (pNodeTops[i] || 0) - y < vh * 0.85 : q > (i + 0.3) / PROC.length));
   }
 
   /* =========================================================
@@ -2636,6 +2559,41 @@ void main() {
         g2.connect(ctx.destination);
         o2.start(t + 0.035);
         o2.stop(t + 0.5);
+        return;
+      }
+      if (n === 'scribble') {
+        /* pennarello che cerchia una parola: rumore filtrato che zigzaga, con un leggero tremolo */
+        if (ctx.state !== 'running') return; /* senza gesto dell'utente il browser tiene l'audio sospeso: meglio nessun suono che uno in ritardo */
+        const dur = 0.66,
+          len = Math.floor(ctx.sampleRate * dur),
+          buf = ctx.createBuffer(1, len, ctx.sampleRate),
+          dat = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) dat[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(2200, t);
+        for (let k = 1; k <= 5; k++) bp.frequency.linearRampToValueAtTime(k % 2 ? 3600 : 2000, t + (k * dur) / 5);
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.0001, t);
+        sg.gain.linearRampToValueAtTime(0.05, t + 0.05);
+        sg.gain.setValueAtTime(0.05, t + dur - 0.12);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        const lfo = ctx.createOscillator(),
+          lg = ctx.createGain();
+        lfo.frequency.value = 13;
+        lg.gain.value = 0.018;
+        lfo.connect(lg);
+        lg.connect(sg.gain);
+        src.connect(bp);
+        bp.connect(sg);
+        sg.connect(ctx.destination);
+        src.start(t);
+        src.stop(t + dur);
+        lfo.start(t);
+        lfo.stop(t + dur);
         return;
       }
       const o = ctx.createOscillator(),
@@ -3110,7 +3068,6 @@ void main() {
     layoutValley();
     layoutStory();
     layoutJourney();
-    layoutBrand();
     layoutLL();
     layoutProc();
   }
@@ -3146,6 +3103,169 @@ void main() {
     if (y > pTop - vh * 1.2) frameProc(held('p', y, pTop - vh * 1.2));
     frameMisc(y);
     requestAnimationFrame(frame);
+  }
+  /* ---------- Header v2: parallax leggero (solo desktop) + pausa fuori schermo ---------- */
+  if (HERO_V2) {
+    DONE.v = 1; /* la hero è già 100svh: niente "fold" (spostava lo scroll al caricamento) */
+    story.style.marginTop = '0px';
+    const art = $('#v2Art');
+    const sec = $('#top');
+    /* annotazioni a mano ancorate alle parole del titolo */
+    const hcEl = $('#heroCopy');
+    const placeAnn = () => {
+      const pb = hcEl.querySelector('.w-pb') as HTMLElement | null,
+        rq = hcEl.querySelector('.rq') as HTMLElement | null,
+        c = $('#annCircle') as HTMLElement,
+        n = $('#annNote') as HTMLElement,
+        sp = $('#annSpark') as HTMLElement;
+      if (!pb || !rq || !c) return;
+      /* rect dell'ultima riga di un elemento, SENZA la traslazione di entrata (rise) del titolo */
+      const rectOf = (el: HTMLElement) => {
+        const rs = el.getClientRects(),
+          r = rs[rs.length - 1];
+        const ln = el.closest('.ln') as HTMLElement | null,
+          sp2 = el.closest('.ln > span') as HTMLElement | null;
+        let ty = 0;
+        if (ln && sp2) ty = sp2.getBoundingClientRect().top - (ln.getBoundingClientRect().top + parseFloat(getComputedStyle(ln).paddingTop || '0'));
+        return { left: r.left, right: r.right, top: r.top - ty, bottom: r.bottom - ty, width: r.width, height: r.height };
+      };
+      const H = hcEl.getBoundingClientRect(),
+        P = rectOf(pb),
+        R = rectOf(rq);
+      /* cerchio disegnato in pixel sul vero ingombro dei glifi (misurato col canvas), così la linea è sempre intorno alla parola */
+      const cs = getComputedStyle(pb),
+        fs = parseFloat(cs.fontSize),
+        cv = (placeAnn as unknown as { cv?: CanvasRenderingContext2D }).cv || ((placeAnn as unknown as { cv?: CanvasRenderingContext2D }).cv = document.createElement('canvas').getContext('2d')!);
+      cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = cv.measureText(pb.textContent || 'problemi');
+      const fa = m.fontBoundingBoxAscent ?? fs * 0.95,
+        asc = m.actualBoundingBoxAscent || fs * 0.75,
+        desc = m.actualBoundingBoxDescent || fs * 0.2;
+      const base = P.top + fa,
+        gy = ((base - asc) + (base + desc)) / 2,
+        cx = (P.left + P.right) / 2,
+        rx = P.width / 2 + fs * 0.2,
+        ry = (asc + desc) / 2 + fs * 0.12;
+      const w = rx * 2 + fs * 0.6,
+        h = ry * 2 + fs * 0.6,
+        ox = cx - w / 2,
+        oy = gy - h / 2;
+      let d = '';
+      const N = 48;
+      for (let i = 0; i <= N; i++) {
+        const t = i / N,
+          ang = -2.5 + t * Math.PI * 2 * 1.1,
+          k = 0.98 + t * 0.05 + Math.sin(t * 9) * 0.01;
+        /* superellisse: angoli pieni, così il cerchio abbraccia la parola senza tagliarla */
+        const co = Math.cos(ang),
+          si = Math.sin(ang),
+          q = 2 / 3.4;
+        const x = w / 2 + Math.sign(co) * Math.abs(co) ** q * rx * k,
+          y = h / 2 + Math.sign(si) * Math.abs(si) ** q * ry * k;
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      c.style.left = ox - H.left + 'px';
+      c.style.top = oy - H.top + 'px';
+      c.style.width = w + 'px';
+      c.style.height = h + 'px';
+      c.setAttribute('viewBox', `0 0 ${w.toFixed(0)} ${h.toFixed(0)}`);
+      c.setAttribute('preserveAspectRatio', 'none');
+      if (c.dataset.d !== d) {
+        c.dataset.d = d;
+        c.innerHTML = `<path d="${d}" pathLength="1"/>`;
+      }
+      if (innerWidth < 860) {
+        /* mobile: la nota vive accanto al cerchio ("…e io lo sistemo ✓"), mai oltre il bordo */
+        const nw = n.offsetWidth || 70;
+        let nl = ox + w - H.left + 3;
+        const maxL = innerWidth - H.left - nw - 8;
+        if (nl > maxL) nl = maxL;
+        n.style.left = nl + 'px';
+        n.style.top = gy - H.top - 12 + 'px';
+      } else {
+        n.style.left = R.right - H.left - 8 + 'px';
+        n.style.top = R.bottom - H.top - 14 + 'px';
+      }
+      sp.style.left = R.right - H.left + 6 + 'px';
+      sp.style.top = R.top - H.top - 4 + 'px';
+      sp.style.width = '38px';
+    };
+    /* aeroplanino di carta: traiettoria con un giro della morte, solo desktop */
+    const plane = $('#v2Plane') as HTMLElement,
+      trail = $('#v2Trail') as SVGSVGElement;
+    const placePlane = () => {
+      if (!plane || mobile || !hoverable || reduce) return;
+      const W = innerWidth,
+        Hh = innerHeight,
+        x = (v: number) => (v * W).toFixed(0),
+        y = (v: number) => (v * Hh).toFixed(0);
+      const d = `M${x(-0.04)} ${y(0.72)} C${x(0.1)} ${y(0.5)} ${x(0.16)} ${y(0.26)} ${x(0.34)} ${y(0.2)} C${x(0.46)} ${y(0.16)} ${x(0.56)} ${y(0.1)} ${x(0.6)} ${y(0.2)} C${x(0.64)} ${y(0.3)} ${x(0.5)} ${y(0.3)} ${x(0.5)} ${y(0.2)} C${x(0.5)} ${y(0.08)} ${x(0.7)} ${y(0.1)} ${x(0.82)} ${y(0.16)} C${x(0.92)} ${y(0.2)} ${x(1.0)} ${y(0.14)} ${x(1.06)} ${y(0.08)}`;
+      plane.style.offsetPath = `path("${d}")`;
+      trail.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+      trail.querySelector('path')!.setAttribute('d', d);
+    };
+    const placeAll = () => {
+      placeAnn();
+      placePlane();
+    };
+    /* suono di pennarello quando parte il cerchio su "problemi" (animationstart risale dal path fino all'svg) */
+    ($('#annCircle') as HTMLElement).addEventListener('animationstart', () => {
+      (window as unknown as { __sfx?: (n: string) => void }).__sfx?.('scribble');
+    });
+    new ResizeObserver(placeAll).observe(hcEl);
+    addEventListener('resize', placeAll);
+    document.fonts && document.fonts.ready.then(placeAll);
+    placeAll();
+    /* il loader chiede una misura fresca un attimo prima di far partire la sequenza */
+    addEventListener('hero:prep', placeAll);
+    (window as unknown as { __heroReady?: boolean }).__heroReady = true;
+    dispatchEvent(new Event('hero:ready')); /* il loader aspetta questo: listener e prima misura sono pronti */
+    [600, 1500].forEach((t) => setTimeout(placeAll, t));
+    if (art && sec) {
+      if ('IntersectionObserver' in window)
+        new IntersectionObserver(([en]) => art.classList.toggle('paused', !en.isIntersecting), { threshold: 0 }).observe(sec);
+      /* desktop: la hero resta ferma (sticky) e la sezione dopo la ricopre; l'arte si ferma quando è coperta e il testo sale piano (parallasse) */
+      if (!mobile && matchMedia('(min-width: 860px)').matches) {
+        let tk = false;
+        const onSc = () => {
+          tk = false;
+          const yy = scrollY,
+            p = Math.min(1, Math.max(0, yy / vh));
+          sec.style.setProperty('--vp', p.toFixed(3));
+          art.classList.toggle('paused', yy > vh * 1.05);
+        };
+        addEventListener(
+          'scroll',
+          () => {
+            if (!tk) {
+              tk = true;
+              requestAnimationFrame(onSc);
+            }
+          },
+          { passive: true }
+        );
+        onSc();
+      }
+      if (hoverable && !reduce) {
+        let pr = 0,
+          mx = 0,
+          my = 0;
+        sec.addEventListener(
+          'pointermove',
+          (e) => {
+            mx = (e.clientX / innerWidth - 0.5) * 2;
+            my = (e.clientY / innerHeight - 0.5) * 2;
+            if (!pr)
+              pr = requestAnimationFrame(() => {
+                pr = 0;
+                art.style.setProperty('--px', mx.toFixed(3));
+                art.style.setProperty('--py', my.toFixed(3));
+              });
+          },
+          { passive: true }
+        );
+      }
+    }
   }
   let lt = 0;
   const ro = new ResizeObserver(() => {
