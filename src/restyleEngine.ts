@@ -12,6 +12,8 @@ export function initRestyleEngine(): void {
   const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hoverable = matchMedia('(hover: hover)').matches;
+  /* device "low-end": touch primary or few CPU cores → we trim the heavy map effects (mobile/Android lag) */
+  const lowEnd = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
 
   const LI = 'https://www.linkedin.com/in/danilo-mastropaolo-3a4498355';
   const IG = 'https://www.instagram.com/danilo.mastropaolo';
@@ -1389,9 +1391,10 @@ void main() {
       LAND = '#FDFCF9',
       PARK = '#CDE8C4',
       WATER = '#AAD3F2';
-    let h = `<defs><radialGradient id="hole"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#000"/><stop offset=".7" stop-color="#777"/><stop offset="1" stop-color="#fff"/></radialGradient>
-      <mask id="fogMask" maskUnits="userSpaceOnUse" x="-900" y="-900" width="${MW + 1800}" height="${MH + 1800}"><rect x="-900" y="-900" width="${MW + 1800}" height="${MH + 1800}" fill="#fff"/>
-      <path id="fogPath" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="260" stroke-linecap="round" stroke-linejoin="round"/>${STOPS.map((_, i) => `<circle id="hole${i}" r="0" fill="url(#hole)"/>`).join('')}</mask></defs>`;
+    /* PERF: fogMask was a ~6500×5700 userSpaceOnUse mask (huge GPU layer on mobile) and nothing ever
+       referenced it — dropped entirely. The edge vignette mask is kept only on desktop: on touch/low-end
+       devices the static "baked" bitmap below carries the vignette, so live SVG never needs a mask there. */
+    let h = '';
     h += `<rect x="-3000" y="-3000" width="${MW + 6000}" height="${MH + 6000}" fill="${LAND}"/>`;
     const CITIES = [
       [HX - 1050, HY + 150, 1380],
@@ -1426,10 +1429,17 @@ void main() {
     CITIES.forEach(([cx, cy, R]) => {
       major += `M${cx - R} ${cy - R * 0.7}L${cx + R} ${cy + R * 0.8}`;
     });
-    h += `<defs><radialGradient id="edgeG" cx=".5" cy=".5" r=".62"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="edgeM" maskUnits="userSpaceOnUse" x="-400" y="-400" width="${MW + 800}" height="${MH + 800}"><rect x="-400" y="-400" width="${MW + 800}" height="${MH + 800}" fill="url(#edgeG)"/></mask></defs>
+    if (!lowEnd) {
+      h += `<defs><radialGradient id="edgeG" cx=".5" cy=".5" r=".62"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="edgeM" maskUnits="userSpaceOnUse" x="-400" y="-400" width="${MW + 800}" height="${MH + 800}"><rect x="-400" y="-400" width="${MW + 800}" height="${MH + 800}" fill="url(#edgeG)"/></mask></defs>
       <g mask="url(#edgeM)"><g fill="#E3DED5">${bld}</g>
       <path d="${minor}" fill="none" stroke="#E2DDD3" stroke-width="12"/><path d="${minor}" fill="none" stroke="#FFFFFF" stroke-width="8"/>
       <path d="${major}" fill="none" stroke="#DCD5C9" stroke-width="22"/><path d="${major}" fill="none" stroke="#FFFFFF" stroke-width="16"/></g>`;
+    } else {
+      /* mobile: no live SVG mask (main Android rasterization bottleneck) — flat city layer instead */
+      h += `<g fill="#E3DED5">${bld}</g>
+      <path d="${minor}" fill="none" stroke="#E2DDD3" stroke-width="12"/><path d="${minor}" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+      <path d="${major}" fill="none" stroke="#DCD5C9" stroke-width="22"/><path d="${major}" fill="none" stroke="#FFFFFF" stroke-width="16"/>`;
+    }
     [
       [HX - 1020, HY + 820, 300, 140],
       [HX + 1000, HY - 60, 280, 160],
@@ -1496,8 +1506,10 @@ void main() {
         fill: { '#FDFCF9': '#1C1C1C', '#E3DED5': '#262626', '#CDE8C4': '#1E2B22', '#AAD3F2': '#1A2733', '#fff': '#2A2D32', '#8C9096': '#8A9099', '#6E9FCB': '#8A9099', '#8A6A1E': '#C9B27A' },
         stroke: { '#E2DDD3': '#17181A', '#DCD5C9': '#17181A', '#FFFFFF': '#333333', '#AAD3F2': '#1A2733', '#EDC458': '#5C4A1F', '#FCDE86': '#7A6328', '#FDFCF9': '#1C1C1C', '#E4B847': '#7A6328' }
       };
-      const R = Math.min(innerWidth < 860 ? 0.42 : 0.75, 4096 / MW);
+      const R = Math.min(innerWidth < 860 ? 0.42 : lowEnd ? 0.5 : 0.75, 4096 / MW);
       const svgFor = (dark) => {
+        /* PERF: the fogMask defs (radialGradient id="hole" … </defs>) no longer exist in `h`, so there is
+           nothing to strip here; keep a no-op-safe replace for older cached bundles. */
         let b = h.replace(/<defs><radialGradient id="hole">[\s\S]*?<\/defs>/, '');
         if (dark) {
           const keep = [];
@@ -1586,7 +1598,25 @@ void main() {
         baked = true;
         (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(bake, { timeout: 1500 });
       };
-      setTimeout(bakeLater, 2200);
+      /* PERF: on mobile the journey is a carousel that starts in overview and only later zooms into the
+         map — bake as soon as the section scrolls near, instead of waiting 2.2s (or never). */
+      if (lowEnd && 'IntersectionObserver' in window) {
+        const ioBake = new IntersectionObserver(
+          (es) => {
+            if (es.some((e) => e.isIntersecting)) {
+              ioBake.disconnect();
+              (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
+                baked = true;
+                bake();
+              }, { timeout: 1200 });
+            }
+          },
+          { rootMargin: '60% 0px' }
+        );
+        ioBake.observe(journey);
+      } else {
+        setTimeout(bakeLater, 2200);
+      }
       addEventListener('themechange', () => {
         if (baked) bake();
       });
@@ -1795,20 +1825,26 @@ void main() {
     jcard.style.setProperty('--c', STOPS[i].c);
     // Sound + acoustic ripple animation on each map life milestone
     if (window.__sfx) window.__sfx('journey', i);
-    const activeMk = jmarks[i];
-    if (activeMk) {
-      activeMk.classList.remove('snd-ping');
-      void activeMk.offsetWidth;
-      activeMk.classList.add('snd-ping');
+    /* PERF (mobile): the forced reflows (`void offsetWidth`) used to restart the ping/beat animations
+       happen once per stop — inside a scroll-driven RAF loop they can stall a frame on Android. */
+    if (!lowEnd) {
+      const activeMk = jmarks[i];
+      if (activeMk) {
+        activeMk.classList.remove('snd-ping');
+        void activeMk.offsetWidth;
+        activeMk.classList.add('snd-ping');
+      }
+      jcard.classList.remove('snd-beat');
+      void jcard.offsetWidth;
+      jcard.classList.add('snd-beat');
     }
-    jcard.classList.remove('snd-beat');
-    void jcard.offsetWidth;
-    jcard.classList.add('snd-beat');
     if (jCar) {
       clearTimeout(showCard.t);
-      jcIn.innerHTML = cardHTML(i);
-      jcard.scrollTop = 0;
-      jcard.classList.remove('open', 'swap');
+      showCard.t = setTimeout(() => {
+        jcIn.innerHTML = cardHTML(i);
+        jcard.scrollTop = 0;
+        jcard.classList.remove('open', 'swap');
+      }, first ? 0 : 160);
       return;
     }
     jcard.classList.add('swap');
@@ -1855,14 +1891,19 @@ void main() {
     dragMoved = false;
     mapview.classList.add('drag');
   });
-  addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
-    pan.x = drag.px + dx;
-    pan.y = drag.py + dy;
-  });
+  /* PERF: passive so the compositor never waits on this handler during touch scrolling */
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+      pan.x = drag.px + dx;
+      pan.y = drag.py + dy;
+    },
+    { passive: true }
+  );
   addEventListener('pointerup', () => {
     if (drag) {
       drag = null;
@@ -1944,8 +1985,11 @@ void main() {
     }
     const p = jCar ? (jpos <= -0.999 ? 0 : 0.5) : clamp((y - jTop) / jRange),
       ph = jCar ? (jpos < 0 ? { pos: jpos, k: ss(jpos + 1), out: 0 } : { pos: jpos, k: 1, out: 0 }) : phase(p);
-    const L = lenAt(Math.max(ph.pos, 0)),
-      tip = carve.getPointAtLength(Math.max(0.01, L));
+    const L = lenAt(Math.max(ph.pos, 0));
+    /* PERF (mobile/Android): quantize the route length so we run getPointAtLength + stroke-dashoffset
+       repaints only when the value actually changes by ~2px of path, not on every eased frame. */
+    const Lq = lowEnd ? Math.round(L / 2) * 2 : L;
+    const tip = carve.getPointAtLength(Math.max(0.01, Lq));
     const O = overview(),
       Z = (mobile ? 0.5 : jCar ? 0.52 : clamp(vw / 3000, 0.44, 0.6)) * uz;
     const F = viewFor(tip.x, tip.y, Z);
@@ -1989,29 +2033,35 @@ void main() {
       pan.y = 0;
       pois.forEach((q) => q.classList.remove('tipon'));
     }
-    lms.forEach((g, i) => {
-      const reached = ph.pos >= i - 0.08 && ph.k > 0.5 && ph.out < 0.3;
-      tg(g, 'seen', reached);
-      tg(g, 'all', ph.k < 0.5 || ph.out > 0.3);
-      tg(g, 'act', i === Math.round(ph.pos) && ph.k > 0.9 && ph.out < 0.3);
-      if (reached && !found[i]) {
-        found[i] = true;
-        rips[i].classList.remove('go');
-        void rips[i].getBBox();
-        rips[i].classList.add('go');
-      }
-      if (!reached && ph.pos < i - 0.5) found[i] = false;
-    });
+    /* PERF (mobile): lmArt, .poi and .ripple are display:none below 1100px — iterating them every frame
+       (and calling getBBox on ripples) was pure wasted JS + layout work on Android. */
+    if (!lowEnd) {
+      lms.forEach((g, i) => {
+        const reached = ph.pos >= i - 0.08 && ph.k > 0.5 && ph.out < 0.3;
+        tg(g, 'seen', reached);
+        tg(g, 'all', ph.k < 0.5 || ph.out > 0.3);
+        tg(g, 'act', i === Math.round(ph.pos) && ph.k > 0.9 && ph.out < 0.3);
+        if (reached && !found[i]) {
+          found[i] = true;
+          rips[i].classList.remove('go');
+          void rips[i].getBBox();
+          rips[i].classList.add('go');
+        }
+        if (!reached && ph.pos < i - 0.5) found[i] = false;
+      });
+    }
     jmarks.forEach((m, i) => {
       const seen = ph.k < 0.5 || ph.out > 0.3 || ph.pos >= i - 0.08;
       tg(m, 'seen', seen);
       tg(m, 'on', i === active);
       tg(m, 'dim', ph.k > 0.5 && !ph.out && ph.pos < i - 0.08);
     });
-    pois.forEach((q) => {
-      tg(q, 'seen', ph.pos >= +q.dataset.stop - 0.08 && ph.k > 0.9 && !ph.out);
-      tg(q, 'here', +q.dataset.stop === active);
-    });
+    if (!lowEnd) {
+      pois.forEach((q) => {
+        tg(q, 'seen', ph.pos >= +q.dataset.stop - 0.08 && ph.k > 0.9 && !ph.out);
+        tg(q, 'here', +q.dataset.stop === active);
+      });
+    }
     tg(world3, 'focus', active >= 0);
     if (active >= 0) {
       const a = STOPS[active].at,
@@ -2038,12 +2088,17 @@ void main() {
         meTip.style.transform = mt;
       }
     }
-    const ahead = carve.getPointAtLength(Math.min(pathLen, L + 40)),
+    const ahead = carve.getPointAtLength(Math.min(pathLen, Lq + 40)),
       want = ph.pos < 0 || ph.out ? 0 : (Math.atan2(ahead.x - tip.x, -(ahead.y - tip.y)) * 180) / Math.PI;
     let dh = ((want - heading + 540) % 360) - 180;
     heading += dh * (reduce ? 1 : clamp(dt * 4));
-    needle.style.transform = `rotate(${heading.toFixed(1)}deg)`;
-    meTip.style.setProperty('--hd', heading.toFixed(1) + 'deg');
+    /* PERF: quantize rotation to 0.5° so the needle/me-tip don't repaint every single frame */
+    const hd = (Math.round(heading * 2) / 2).toFixed(1);
+    if (hd !== frameJourney.hd) {
+      frameJourney.hd = hd;
+      needle.style.transform = `rotate(${hd}deg)`;
+      meTip.style.setProperty('--hd', hd + 'deg');
+    }
     tg(compass, 'in', p > 0.005 && p < 0.999);
     tlBtns.forEach((b, i) => {
       tg(b, 'on', i === active);
