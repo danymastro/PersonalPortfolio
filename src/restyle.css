@@ -7558,3 +7558,12 @@ html.booting:not(.hero-go) .valley.v2 *, html.booting:not(.hero-go) .valley.v2 *
   .valley.v2 .hero-copy { translate: 0 calc(var(--vp, 0) * -90px); }
   .valley.v2 .v2-art { translate: 0 calc(var(--vp, 0) * -36px); }
 }
+
+/* PERF (phones/tablets): the map world is 4720x3900px. will-change/backface made Android rasterize it at
+   full size x devicePixelRatio (hundreds of MB): missing tiles, frozen section, slow site afterwards. */
+@media (pointer: coarse), (max-width: 1100px) {
+  .world3 { will-change: auto; backface-visibility: visible; }
+  .mk .pinhead, .me-tip svg { filter: none; }
+  .mk .pinhead::before { content: ""; position: absolute; left: 15%; right: 15%; bottom: -5px; height: 12px;
+    background: radial-gradient(closest-side, rgba(19, 35, 58, .3), transparent); }
+}

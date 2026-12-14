@@ -1499,7 +1499,13 @@ void main() {
     rtH += `<path id="ghostPath" d="${d}" fill="none" stroke="#4285F4" stroke-opacity=".8" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
     rtH += `<path id="casing" d="${d}" fill="none" stroke="#1A5FD0" stroke-width="15" stroke-linecap="round"/><path id="carve" d="${d}" fill="none" stroke="#4285F4" stroke-width="10" stroke-linecap="round"/>`;
     mapArt.setAttribute('viewBox', `0 0 ${MW} ${MH}`);
-    mapArt.innerHTML = h;
+    /* PERF (mobile): the live city SVG is never painted on touch/low-end devices — `h` is only the
+       source of the baked bitmap. Painting it and then decoding it again froze Android phones. */
+    if (!lowEnd) mapArt.innerHTML = h;
+    const liveFallback = () => {
+      if (!mapArt.firstChild) mapArt.innerHTML = h;
+      mapArt.style.visibility = '';
+    };
 
     (function bakeMap() {
       const DARK = {
@@ -1543,7 +1549,7 @@ void main() {
           c.height = Math.round(MH * R);
           const x = c.getContext('2d');
           if (!x) {
-            mapArt.style.visibility = '';
+            liveFallback();
             return;
           }
           x.drawImage(im, 0, 0, c.width, c.height);
@@ -1578,9 +1584,10 @@ void main() {
                 if ((document.documentElement.dataset.theme === 'dark') === dark) show(c);
                 return;
               }
-              out.onload = done;
+              /* decode before swapping it in, so it paints right away */
+              out.onload = () => (out.decode ? out.decode().then(done, done) : done());
               out.onerror = () => {
-                mapArt.style.visibility = '';
+                liveFallback();
               };
               out.src = URL.createObjectURL(b);
             },
@@ -1589,7 +1596,7 @@ void main() {
           );
         };
         im.onerror = () => {
-          mapArt.style.visibility = '';
+          liveFallback();
         };
         im.src = URL.createObjectURL(new Blob([svgFor(dark)], { type: 'image/svg+xml' }));
       };
@@ -1598,22 +1605,23 @@ void main() {
         baked = true;
         (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(bake, { timeout: 1500 });
       };
-      /* PERF: on mobile the journey is a carousel that starts in overview and only later zooms into the
-         map — bake as soon as the section scrolls near, instead of waiting 2.2s (or never). */
+      /* PERF: phones have no live SVG behind the pins, so the bitmap must be ready before the user gets
+         there: bake when the section scrolls near, or anyway once the hero intro is over. */
       if (lowEnd && 'IntersectionObserver' in window) {
         const ioBake = new IntersectionObserver(
           (es) => {
             if (es.some((e) => e.isIntersecting)) {
               ioBake.disconnect();
-              (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
-                baked = true;
-                bake();
-              }, { timeout: 1200 });
+              if (!baked) bakeLater();
             }
           },
-          { rootMargin: '60% 0px' }
+          { rootMargin: '100% 0px' }
         );
         ioBake.observe(journey);
+        setTimeout(() => {
+          ioBake.disconnect();
+          if (!baked) bakeLater();
+        }, 3000);
       } else {
         setTimeout(bakeLater, 2200);
       }
@@ -2353,7 +2361,8 @@ void main() {
   const helloRq = $('#helloRq');
   helloRq.style.animation = 'none';
   const cloudsFoot = $$('#cloudsFoot img'),
-    cloudsFootEl = $('#cloudsFoot');
+    cloudsFootEl = $('#cloudsFoot'),
+    helloSec = $('#hello');
   const dock = $('.bar .nav'),
     navLinks = $$('.bar .nav a[data-go]'),
     navInd = $('#navInd');
@@ -2383,13 +2392,13 @@ void main() {
     lateHl.forEach((h) => {
       if (h && !h.classList.contains('on') && h.getBoundingClientRect().top < vh * 0.78) h.classList.add('on');
     });
-    const hr = helloRq.getBoundingClientRect();
-    if (hr.top < vh * 0.8 && !helloRq.dataset.done) {
+    if (!helloRq.dataset.done && helloRq.getBoundingClientRect().top < vh * 0.8) {
       helloRq.dataset.done = '1';
       helloRq.classList.add('painted');
     }
-    const fr = cloudsFootEl.getBoundingClientRect(),
-      fq = clamp(1 - fr.top / vh),
+    /* PERF: read the footer rect only while the footer is on screen (no per-frame layout elsewhere) */
+    if (helloSec.classList.contains('offscreen')) return;
+    const fq = clamp(1 - cloudsFootEl.getBoundingClientRect().top / vh),
       fk = fq.toFixed(3);
     if (fk !== frameMisc.fk) {
       frameMisc.fk = fk;
