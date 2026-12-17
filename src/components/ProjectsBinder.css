@@ -40,24 +40,34 @@
 .nb-cap a { color: #fff; }
 .nb-cap button { margin-left: auto; border: 0; border-radius: 99px; background: #fff; color: #13233A; font: inherit; padding: 12px 20px; cursor: pointer; }
 
-/* loader: un quaderno che sfoglia le pagine mentre si carica */
-.nb-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; margin: 0; color: var(--ink-2); }
+/* loader: un raccoglitore aperto che sfoglia le pagine (solo CSS, nessuna immagine) */
+.nb-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; margin: 0; color: var(--ink-2); transition: opacity .5s, visibility .5s; }
+.nb-stage[data-status="ready"] .nb-load { opacity: 0; visibility: hidden; pointer-events: none; }
 .nb-load p { margin: 0; font: 700 26px/1 var(--hand); }
 .nb-dots u { text-decoration: none; display: inline-block; animation: nbDot 1.2s ease-in-out infinite; }
 .nb-dots u:nth-child(2) { animation-delay: .15s; } .nb-dots u:nth-child(3) { animation-delay: .3s; }
 @keyframes nbDot { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-6px); opacity: 1; } }
-.nb-book { position: relative; width: 150px; height: 190px; perspective: 900px; transform: rotateX(8deg) rotateZ(-3deg); animation: nbBob 3.2s ease-in-out infinite; filter: drop-shadow(0 18px 18px rgba(60, 40, 20, .28)); }
-@keyframes nbBob { 50% { transform: rotateX(8deg) rotateZ(-3deg) translateY(-6px); } }
-.nb-book i { position: absolute; inset: 0; display: block; border-radius: 4px 10px 10px 4px; transform-origin: 14px 50%; }
-.nb-back { background: #23262d; }
-.nb-pg { background: #fbf8ef repeating-linear-gradient(transparent 0 17px, rgba(60, 110, 190, .22) 17px 18px); border: 1px solid #e6dfcc; inset: 6px 8px 6px 0 !important; }
-.nb-p1 { animation: nbFlip 2.4s cubic-bezier(.55, .1, .25, 1) infinite; }
-.nb-p2 { animation: nbFlip 2.4s cubic-bezier(.55, .1, .25, 1) .35s infinite; }
-.nb-p3 { animation: nbFlip 2.4s cubic-bezier(.55, .1, .25, 1) .7s infinite; }
-.nb-cov { backface-visibility: hidden; background: #2b2e36 linear-gradient(135deg, rgba(255, 255, 255, .1), transparent 45%); display: grid !important; place-items: center; text-align: center; animation: nbCover 2.4s cubic-bezier(.55, .1, .25, 1) infinite; }
-.nb-cov b { color: #e9e3d2; font: 800 15px/1.15 var(--sans); letter-spacing: -.01em; padding: 6px 10px; border: 2px solid rgba(233, 227, 210, .55); border-radius: 4px; }
-@keyframes nbCover { 0%, 12% { transform: rotateY(0); } 40%, 70% { transform: rotateY(-155deg); } 95%, 100% { transform: rotateY(0); } }
-@keyframes nbFlip { 0%, 18% { transform: rotateY(0); } 48%, 70% { transform: rotateY(-150deg); } 95%, 100% { transform: rotateY(0); } }
-.nb-ring { position: absolute; left: 4px; width: 20px; height: 7px; border-radius: 4px; background: linear-gradient(#f4f4f6, #9b9ca3); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); z-index: 5; }
-.nb-ring.r1 { top: 28px; } .nb-ring.r2 { top: 91px; } .nb-ring.r3 { top: 154px; }
-@media (prefers-reduced-motion: reduce) { .nb-book, .nb-pg, .nb-cov, .nb-dots u { animation: none; } }
+.nb-shadow { filter: drop-shadow(0 16px 14px rgba(60, 40, 20, .3)); animation: nbBob 3.4s ease-in-out infinite; }
+@keyframes nbBob { 50% { transform: translateY(-6px); } }
+.nb-stage3 { perspective: 1100px; }
+.nb-bk { --w: 118px; --h: 156px; position: relative; width: calc(var(--w) * 2); height: var(--h); transform-style: preserve-3d; transform: rotateX(14deg) rotateY(-8deg); }
+.nb-bk i, .nb-leaf { position: absolute; display: block; }
+.nb-cover { inset: -7px -9px -7px -9px; border-radius: 9px; background: #2a2d34 linear-gradient(115deg, rgba(255, 255, 255, .14), transparent 40%, rgba(255, 255, 255, .06) 75%); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); transform: translateZ(-3px); }
+.nb-pgL, .nb-pgR, .nb-leaf .f, .nb-leaf .b { top: 0; width: var(--w); height: var(--h); background: #fbf8ef repeating-linear-gradient(transparent 0 15px, rgba(60, 110, 190, .2) 15px 16px); }
+.nb-pgL { left: 0; border-radius: 4px 0 0 4px; background-image: linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, .09)), repeating-linear-gradient(transparent 0 15px, rgba(60, 110, 190, .2) 15px 16px); }
+.nb-pgR { right: 0; border-radius: 0 4px 4px 0; background-image: linear-gradient(270deg, transparent 70%, rgba(0, 0, 0, .06)), repeating-linear-gradient(transparent 0 15px, rgba(60, 110, 190, .2) 15px 16px); }
+.nb-tab { right: -17px; width: 19px; height: 23px; border-radius: 0 6px 6px 0; box-shadow: 1px 1px 2px rgba(0, 0, 0, .25); transform: translateZ(1px); }
+.nb-tab.t1 { top: 14px; background: #c6f24e; } .nb-tab.t2 { top: 42px; background: #ff9fc4; } .nb-tab.t3 { top: 70px; background: #7cc8f2; } .nb-tab.t4 { top: 98px; background: #f2b632; } .nb-tab.t5 { top: 126px; background: #ee3b2f; }
+.nb-leaf { left: 50%; top: 0; width: var(--w); height: var(--h); transform-origin: 0 50%; transform-style: preserve-3d; animation: nbTurn 1.5s cubic-bezier(.5, .05, .3, 1) infinite alternate; }
+.nb-leaf .f, .nb-leaf .b { left: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.nb-leaf .f { border-radius: 0 4px 4px 0; }
+.nb-leaf .b { border-radius: 4px 0 0 4px; transform: rotateY(180deg); background-image: linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, .09)), repeating-linear-gradient(transparent 0 15px, rgba(60, 110, 190, .2) 15px 16px); }
+.nb-leaf.l1 { --z: 4px; animation-delay: 0s; } .nb-leaf.l2 { --z: 3px; animation-delay: .3s; } .nb-leaf.l3 { --z: 2px; animation-delay: .6s; } .nb-leaf.l4 { --z: 1px; animation-delay: .9s; }
+.nb-leaf.l1 .f { background-color: #fff4d6; } .nb-leaf.l3 .f { background-color: #f1f6e4; }
+@keyframes nbTurn {
+  0% { transform: translateZ(var(--z)) rotateY(0deg); }
+  100% { transform: translateZ(var(--z)) rotateY(-180deg); }
+}
+.nb-ring { left: calc(50% - 11px); width: 22px; height: 8px; border-radius: 4px; background: linear-gradient(#f6f6f8, #8f9097); box-shadow: 0 1px 2px rgba(0, 0, 0, .45); transform: translateZ(6px); }
+.nb-ring.r1 { top: 22px; } .nb-ring.r2 { top: 74px; } .nb-ring.r3 { top: 126px; }
+@media (prefers-reduced-motion: reduce) { .nb-shadow, .nb-leaf, .nb-dots u { animation: none; } .nb-leaf.l1 { transform: translateZ(4px) rotateY(-180deg); } }

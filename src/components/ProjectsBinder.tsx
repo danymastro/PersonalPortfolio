@@ -84,12 +84,16 @@ export function ProjectsBinder() {
         <canvas key={gen} ref={canvas} aria-hidden="true" />
         {status === 'idle' && (
           <div className="nb-load" role="status">
-            <div className="nb-book" aria-hidden="true">
-              <i className="nb-back" />
-              <i className="nb-pg nb-p3" /><i className="nb-pg nb-p2" /><i className="nb-pg nb-p1" />
-              <i className="nb-cov"><b>Danilo’s<br />Notebook</b></i>
+            <div className="nb-shadow" aria-hidden="true"><div className="nb-stage3"><div className="nb-bk">
+              <i className="nb-cover" />
+              <i className="nb-pgL" /><i className="nb-pgR" />
+              <i className="nb-tab t1" /><i className="nb-tab t2" /><i className="nb-tab t3" /><i className="nb-tab t4" /><i className="nb-tab t5" />
+              <span className="nb-leaf l1"><i className="f" /><i className="b" /></span>
+              <span className="nb-leaf l2"><i className="f" /><i className="b" /></span>
+              <span className="nb-leaf l3"><i className="f" /><i className="b" /></span>
+              <span className="nb-leaf l4"><i className="f" /><i className="b" /></span>
               <i className="nb-ring r1" /><i className="nb-ring r2" /><i className="nb-ring r3" />
-            </div>
+            </div></div></div>
             <p>{T('sto prendendo il quaderno', 'grabbing the notebook')}<span className="nb-dots" aria-hidden="true"><u>.</u><u>.</u><u>.</u></span></p>
           </div>
         )}
