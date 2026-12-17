@@ -3188,25 +3188,43 @@ void main() {
     else scrollTo(0, y - delta);
     layout();
   }
+  const guard = (name, fn) => {
+    try {
+      fn();
+    } catch (err) {
+      if (!guard.seen[name]) {
+        guard.seen[name] = 1;
+        console.error('[frame:' + name + ']', err);
+      }
+    }
+  };
+  guard.seen = {};
+  const nearScreen = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > -vh && r.top < vh * 2;
+  };
   function frame(t) {
+    /* il prossimo frame si prenota PRIMA di tutto: un errore in una sezione non deve mai fermare le altre animazioni (su iOS succedeva) */
+    requestAnimationFrame(frame);
     const dt = Math.min(0.05, (t - last) / 1000);
     last = t;
-    if (lenis) lenis.raf(t);
+    if (lenis) guard('lenis', () => lenis.raf(t));
     let y = Y();
-    fold('v', valley, $('#journey'), () => {
-      story.style.marginTop = '0px';
+    guard('fold', () => {
+      fold('v', valley, $('#journey'), () => {
+        story.style.marginTop = '0px';
+      });
+      fold('s', story, $('#journey'));
+      if (!jCar) fold('j', jTrack, $('#brand'));
+      fold('ll', llRevTrack, llRoles);
     });
-    fold('s', story, $('#journey'));
-    if (!jCar) fold('j', jTrack, $('#brand'));
-    fold('ll', llRevTrack, llRoles);
     y = Y();
-    if (y < vTop + vRange + vh) frameValley(dt, DONE.v ? 0 : y);
-    if (y > sTop - vh && y < sTop + sRange + vh) frameStory();
-    if (y > jTop - vh && y < jTop + jRange + vh) frameJourney(dt, y);
-    if (y > llTop - vh && y < llTop + llRange + vh) frameLL();
-    if (y > pTop - vh * 1.2) frameProc(held('p', y, pTop - vh * 1.2));
-    frameMisc(y);
-    requestAnimationFrame(frame);
+    if (y < vTop + vRange + vh) guard('valley', () => frameValley(dt, DONE.v ? 0 : y));
+    if (y > sTop - vh && y < sTop + sRange + vh) guard('story', frameStory);
+    if (y > jTop - vh && y < jTop + jRange + vh) guard('journey', () => frameJourney(dt, y));
+    if (nearScreen(llRevEl)) guard('ll', frameLL);
+    if (nearScreen(procLine)) guard('proc', () => frameProc(held('p', y, pTop - vh * 1.2)));
+    guard('misc', () => frameMisc(y));
   }
   /* ---------- Header v2: parallax leggero (solo desktop) + pausa fuori schermo ---------- */
   if (HERO_V2) {
