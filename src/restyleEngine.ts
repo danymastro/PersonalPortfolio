@@ -2389,7 +2389,7 @@ void main() {
   function frameProc(y) {
     const q = clamp((y + vh * 0.8 - pTop) / (procLine.offsetHeight + vh * 0.35));
     if (!mobile && pLen) procFg.style.strokeDashoffset = (pLen * (1 - q)).toFixed(1);
-    pNodes.forEach((n, i) => n.classList.toggle('in', mobile ? (pNodeTops[i] || 0) - y < vh * 0.85 : q > (i + 0.3) / PROC.length));
+    pNodes.forEach((n, i) => n.classList.toggle('in', mobile ? n.getBoundingClientRect().top < vh * 0.85 || n.classList.contains('in') : q > (i + 0.3) / PROC.length));
   }
 
   /* =========================================================
@@ -2499,7 +2499,9 @@ void main() {
   const llRoles = $('#llRoles');
   function frameLL() {
     if (!llRoles.classList.contains('in') && llRoles.getBoundingClientRect().top < vh * 0.82) llRoles.classList.add('in');
-    const p = playIn(llRevEl, 'll', 2600),
+    // scrubbed dallo scroll: la frase si accende mentre sale nel viewport (e si spegne scorrendo indietro)
+    const rr = llRevEl.getBoundingClientRect(),
+      p = clamp((vh * 0.86 - rr.top) / (vh * 0.5)),
       lit = p * llWords.length * 1.05;
     if (Math.abs(lit - llLit) < 0.05) return;
     llLit = lit;

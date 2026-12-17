@@ -32,7 +32,7 @@ export class NotebookScene {
     private o: { mobile: boolean; reduce: boolean; onState: (s: SceneState) => void; onAction: (a: Action) => void; onHover: (label: string) => void; onReady: () => void }) {
     this.k = o.mobile ? 0.85 : 1.1;
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }));
-    r.setPixelRatio(Math.min(devicePixelRatio, o.mobile ? 2 : 2)); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1;
+    r.setPixelRatio(Math.min(devicePixelRatio, o.mobile ? 1.5 : 2)); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     const pm = new THREE.PMREMGenerator(r), room = new RoomEnvironment(); this.scene.environment = pm.fromScene(room, 0.03).texture; this.scene.environmentIntensity = 0.42; pm.dispose(); room.dispose();
     const key = new THREE.DirectionalLight('#fff4e4', 2.15); key.position.set(-2.6, 3.1, 5.2); key.castShadow = true;
@@ -274,6 +274,6 @@ export class NotebookScene {
 
   dispose() {
     this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.cleanup.forEach((f) => f()); this.tex.forEach((t) => t.dispose()); this.scene.environment?.dispose();
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }); this.r.dispose();
+    this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }); this.r.dispose(); this.r.forceContextLoss();
   }
 }

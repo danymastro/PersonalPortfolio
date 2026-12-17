@@ -18,7 +18,9 @@ async function grab(src: string, times: number[]) {
   v.removeAttribute('src'); v.load(); return out;
 }
 
-async function loadAll(media: ResolvedMedia[]): Promise<Imgs> {
+let imgCache: Promise<Imgs> | null = null; // le immagini restano in memoria anche se la scena viene ricostruita
+const loadAll = (media: ResolvedMedia[]) => (imgCache ??= loadAllRaw(media));
+async function loadAllRaw(media: ResolvedMedia[]): Promise<Imgs> {
   const imgs: Imgs = {};
   await Promise.all([
     ...Object.entries(IMAGES).map(async ([k, src]) => { const i = await loadImg(src); if (i) imgs[k] = i; }),
@@ -42,7 +44,7 @@ export function ProjectsBinder() {
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), scene = useRef<NotebookScene | null>(null), act = useRef<(a: Action) => void>(() => {});
   const [st, setSt] = useState<SceneState>({ turned: 0, side: -1, single: false, mode: 'turn' });
   const [status, setStatus] = useState<'idle' | 'ready' | 'fail'>('idle');
-  const [hover, setHover] = useState(''), [play, setPlay] = useState<number | null>(null);
+  const [gen, setGen] = useState(0), [hover, setHover] = useState(''), [play, setPlay] = useState<number | null>(null);
 
   act.current = (a) => {
     if (a.type === 'link') window.open(a.href, '_blank', 'noopener');
@@ -52,7 +54,7 @@ export function ProjectsBinder() {
   };
 
   useEffect(() => {
-    const el = stage.current!; let dead = false, started = false;
+    const el = stage.current!; let dead = false, started = false; const lowMem = matchMedia('(hover: none), (max-width: 860px)').matches;
     const io = new IntersectionObserver(async ([e]) => {
       scene.current?.setVisible(e.isIntersecting); if (!e.isIntersecting || started) return; started = true;
       try {
@@ -61,7 +63,14 @@ export function ProjectsBinder() {
         scene.current = new mod.NotebookScene(canvas.current!, imgs, leaves, last, { mobile: matchMedia('(hover: none), (max-width: 860px)').matches, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, onState: setSt, onAction: (a) => act.current(a), onHover: setHover, onReady: () => !dead && setStatus('ready') });
       } catch (err) { console.error('[quaderno]', err); if (!dead) setStatus('fail'); }
     }, { rootMargin: '500px' });
-    io.observe(el); return () => { dead = true; io.disconnect(); scene.current?.dispose(); scene.current = null; };
+    io.observe(el);
+    // su telefono il contesto WebGL del quaderno non resta vivo fuori schermo: libera GPU e texture, e lo ricostruisce al ritorno
+    const far = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting || !started || !scene.current) return;
+      scene.current.dispose(); scene.current = null; started = false; setSt({ turned: 0, side: -1, single: false, mode: 'turn' }); setStatus('idle'); setHover(''); setGen((g) => g + 1);
+    }, { rootMargin: '1400px' });
+    if (lowMem) far.observe(el);
+    return () => { dead = true; io.disconnect(); far.disconnect(); scene.current?.dispose(); scene.current = null; };
   }, [media, sections]);
 
   const max = sections.length + 2, cur = st.turned - 2, s = scene.current;
@@ -72,8 +81,18 @@ export function ProjectsBinder() {
     <div className="nb-wrap" role="group" aria-label={T('Danilo’s Notebook, raccoglitore dei progetti', 'Danilo’s Notebook, a binder of projects')}>
       <div className="nb-stage" ref={stage} data-status={status} tabIndex={0} aria-label={T('Usa le frecce per sfogliare', 'Use the arrow keys to flip through')}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); s?.step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); s?.step(-1); } }}>
-        <canvas ref={canvas} aria-hidden="true" />
-        {status === 'idle' && <p className="nb-load">{T('sto prendendo il quaderno…', 'grabbing the notebook…')}</p>}
+        <canvas key={gen} ref={canvas} aria-hidden="true" />
+        {status === 'idle' && (
+          <div className="nb-load" role="status">
+            <div className="nb-book" aria-hidden="true">
+              <i className="nb-back" />
+              <i className="nb-pg nb-p3" /><i className="nb-pg nb-p2" /><i className="nb-pg nb-p1" />
+              <i className="nb-cov"><b>Danilo’s<br />Notebook</b></i>
+              <i className="nb-ring r1" /><i className="nb-ring r2" /><i className="nb-ring r3" />
+            </div>
+            <p>{T('sto prendendo il quaderno', 'grabbing the notebook')}<span className="nb-dots" aria-hidden="true"><u>.</u><u>.</u><u>.</u></span></p>
+          </div>
+        )}
       </div>
       {status === 'ready' && (
         <div className="nb-bar">
