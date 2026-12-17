@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 // @ts-expect-error JSX component from @react-bits/LogoLoop-JS-CSS
 import LogoLoop from './LogoLoop';
+import { EN, T } from '../i18n/site';
+import { EN_STACK_HOW, EN_STACK_ROLE } from '../i18n/enEngine';
 
 interface ToolItem {
   name: string;
@@ -42,6 +44,8 @@ const ROW_TWO: ToolItem[] = [
   { name: 'Vercel', role: 'Edge Deploy', how: 'Preview istantanee e deploy zero-downtime.', slug: 'vercel', color: '13233A', darkColor: 'FFFFFF' },
   { name: 'Linux', role: 'Server & Infra', how: 'Gestione server, VPS, SSL e automazioni di sistema.', slug: 'linux', color: 'EAB308' },
 ];
+
+if (EN) for (const t of [...ROW_ONE, ...ROW_TWO]) { t.how = EN_STACK_HOW[t.how] ?? t.how; t.role = EN_STACK_ROLE[t.role] ?? t.role; }
 
 function ToolIcon({ tool, isDark }: { tool: ToolItem; isDark: boolean }) {
   if (tool.adobeBadge) {
@@ -203,12 +207,12 @@ export function GsapStackSection() {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 1l2.2 7.1L21 5l-3.6 6.5L24 14l-7.1 1.3L19 22l-7-3.9L5 22l2.1-6.7L0 14l6.6-2.5L3 5l6.8 3.1z" />
             </svg>
-            Il mio stack
+            {T('Il mio stack', 'My stack')}
           </p>
           <h2>
-            Strumenti, codice &amp; <span className="hl b-sun" id="stackHl">AI al massimo.</span>
+            {T('Strumenti, codice &amp; ', 'Tools, code &amp; ')}<span className="hl b-sun" id="stackHl">{T('AI al massimo.', 'AI at full throttle.')}</span>
           </h2>
-          <p>Dalla riga di codice al video motion fino al firmware hardware — tutto quello che uso ogni giorno.</p>
+          <p>{T('Dalla riga di codice al video motion fino al firmware hardware — tutto quello che uso ogni giorno.', 'From a line of code to motion video to hardware firmware — everything I use every day.')}</p>
         </div>
 
         {/* FEATURED CLAUDE BLACK BELT BANNER */}
@@ -217,12 +221,11 @@ export function GsapStackSection() {
           <div className="claude-hero-copy">
             <div className="claude-pill">
               <img src="https://cdn.simpleicons.org/claude/D97757" alt="" width={16} height={16} />
-              <span>🥋 Cintura Nera di Claude</span>
+              <span>{T('🥋 Cintura Nera di Claude', '🥋 Claude Black Belt')}</span>
             </div>
-            <h3>Claude &amp; Claude Code sono il mio moltiplicatore 10×.</h3>
+            <h3>{T('Claude & Claude Code sono il mio moltiplicatore 10×.', 'Claude & Claude Code are my 10× multiplier.')}</h3>
             <p>
-              Orchestrazione di agenti AI, MCP server, workflow autonomi e vibe coding ingegnerizzato: consegno in
-              settimane ciò che normalmente richiede un intero team, mantenendo il pieno controllo su architettura e qualità.
+              {T('Orchestrazione di agenti AI, MCP server, workflow autonomi e vibe coding ingegnerizzato: consegno in settimane ciò che normalmente richiede un intero team, mantenendo il pieno controllo su architettura e qualità.', 'AI agent orchestration, MCP servers, autonomous workflows and engineered vibe coding: I deliver in weeks what normally takes a whole team, keeping full control over architecture and quality.')}
             </p>
           </div>
         </div>
@@ -253,7 +256,7 @@ export function GsapStackSection() {
           scaleOnHover
           fadeOut
           draggable
-          ariaLabel="Stack Full-Stack, Mobile & Cloud"
+          ariaLabel={T('Stack Full-Stack, Mobile & Cloud', 'Full-Stack, Mobile & Cloud stack')}
         />
         <LogoLoop
           logos={logosRow2}
@@ -265,7 +268,7 @@ export function GsapStackSection() {
           scaleOnHover
           fadeOut
           draggable
-          ariaLabel="Stack AI, Design, Video & Hardware"
+          ariaLabel={T('Stack AI, Design, Video & Hardware', 'AI, Design, Video & Hardware stack')}
         />
       </div>
     </div>

@@ -1,0 +1,42 @@
+/* Danilo's Notebook: il quaderno poggia direttamente sulla carta della sezione, nessun riquadro */
+.nb-wrap { padding: 12px 0 24px; }
+.nb-stage { position: relative; width: 100%; height: clamp(440px, 80svh, 860px); outline: none; }
+.nb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .5s; -webkit-mask-image: linear-gradient(transparent, #000 3%, #000 94%, transparent); mask-image: linear-gradient(transparent, #000 3%, #000 94%, transparent); -webkit-user-select: none; user-select: none; }
+.nb-stage[data-status="ready"] canvas { opacity: 1; }
+.nb-stage[data-status="fail"] { display: none; }
+.nb-stage:focus-visible { outline: 3px solid var(--coral); outline-offset: -8px; border-radius: 20px; }
+/* di notte una pozza di luce da scrivania stacca la copertina nera dal fondo */
+:root[data-theme="dark"] .nb-stage { background: radial-gradient(46% 56% at 50% 50%, #b9a88c 0%, rgba(150, 134, 108, .62) 42%, rgba(60, 54, 46, .2) 78%, transparent 100%); }
+.nb-load { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 26px/1 var(--hand); color: var(--ink-2); }
+
+.nb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; padding: 0 16px; }
+.nb-bar p { margin: 0; width: min(300px, calc(100vw - 180px)); text-align: center; font: 700 24px/1.1 var(--hand); color: var(--ink); }
+.nb-arrow { width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: #FFF8EC; cursor: pointer; transition: transform .2s; }
+.nb-arrow svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.nb-arrow:active { transform: scale(.94); }
+.nb-arrow:disabled { opacity: .28; cursor: default; }
+:root[data-theme="dark"] .nb-arrow { color: #1a1a1a; }
+.nb-modes { flex-basis: 100%; display: flex; justify-content: center; gap: 4px; }
+.nb-modes button { border: 0; background: none; padding: 12px; font: 600 14px/1 var(--geist); color: var(--ink-2); cursor: pointer; border-radius: 8px; }
+.nb-modes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nb-modes button:hover:not(:disabled) { color: var(--ink); }
+.nb-modes button:disabled { opacity: .35; cursor: default; }
+.nb-bar button:focus-visible, .nb-player button:focus-visible, .nb-player a:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+@media (max-width: 700px) { .nb-stage { height: clamp(420px, 140vw, 78svh); } .nb-wrap { padding-top: 0; } }
+
+.nb-sr { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nb-list { list-style: none; display: grid; gap: 14px; padding: 30px var(--edge-x, 20px); font: 700 22px/1.2 var(--sans); }
+
+.nb-player { border: 0; padding: 0; margin: auto; background: none; color: #fff; width: min(94vw, 1100px); max-width: none; max-height: none; overflow: visible; }
+.nb-player[data-tall] { width: min(92vw, 420px, calc(78svh * 9 / 16)); }
+.nb-player[data-kind="instagram"] { width: min(94vw, 420px); }
+.nb-player::backdrop { background: rgba(14, 13, 18, .86); }
+.nb-frame { aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.nb-player[data-tall] .nb-frame { aspect-ratio: 9 / 16; }
+.nb-player[data-kind="instagram"] .nb-frame { aspect-ratio: auto; height: min(78svh, 760px); background: #fff; }
+.nb-frame > * { width: 100%; height: 100%; border: 0; display: block; }
+.nb-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 4px; font: 600 15px/1.2 var(--geist); }
+.nb-cap b { flex: 1 1 100%; font: 800 20px/1.1 var(--sans); }
+.nb-cap a { color: #fff; }
+.nb-cap button { margin-left: auto; border: 0; border-radius: 99px; background: #fff; color: #13233A; font: inherit; padding: 12px 20px; cursor: pointer; }

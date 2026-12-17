@@ -456,6 +456,20 @@ const it: TranslationSchema = {
           'Sviluppo completo dall’idea al rilascio su iOS, Android e web: interfaccia fluida, sincronizzazione in tempo reale ed elevata affidabilità, guidati dai feedback costanti degli utenti.',
         role: 'Founder · Full-stack · Prodotto & Brand',
       },
+      mopass: {
+        title: 'MOPASS',
+        category: 'Ecosistema VibesOut · Mobilità',
+        badge: 'Live (Fase pilota)',
+        subtitle:
+          'Autobus in Molise senza PDF sparsi e passaggi in auto condivisi (VibesRide) per raggiungere eventi e serate senza restare a piedi.',
+        overview:
+          'MoPass nasce da un problema reale segnalato da tante persone in Molise: consultare PDF disorganizzati per capire che bus prendere e restare bloccati la sera per questioni logistiche. Parte dell’ecosistema VibesOut, unisce ricerca orari e carpooling verso gli eventi.',
+        challenge:
+          'Trasformare orari pubblici frammentati di gestori diversi in una ricerca immediata da fermata a fermata (con verifica del ritorno), aggiungendo un sistema affidabile per organizzarsi con le macchine nelle serate.',
+        solution:
+          'Web app veloce con mappa OpenStreetMap, ricerca corse senza bisogno di account e sezione VibesRide integrata con l’ecosistema VibesOut per offrire o prenotare passaggi condivisi.',
+        role: 'Founder · Full-Stack Engineer',
+      },
       budokan: {
         title: 'BUDOKAN KARATE',
         category: 'Piattaforma & Gestionale',
@@ -944,6 +958,20 @@ const en: TranslationSchema = {
         solution:
           'End-to-end execution from concept to release on iOS, Android and web: fluid UX, real-time sync and rock-solid reliability driven by active user feedback.',
         role: 'Founder · Full-stack · Product & Brand',
+      },
+      mopass: {
+        title: 'MOPASS',
+        category: 'VibesOut Ecosystem · Mobility',
+        badge: 'Live (Pilot)',
+        subtitle:
+          'Bus schedules in Molise without messy PDFs, plus shared car rides (VibesRide) to get to events and nights out without getting stranded.',
+        overview:
+          'MoPass solves a real problem shared by many people in Molise: digging through disorganized PDFs just to figure out bus times, and having no way to get around at night. Part of the VibesOut ecosystem, it combines transit lookup with event carpooling.',
+        challenge:
+          'Turning fragmented public timetables from multiple operators into an instant stop-to-stop search (including return trip checks), while adding a simple way to organize shared car rides for nights out.',
+        solution:
+          'Fast web app with an interactive OpenStreetMap view, zero-login bus timetable lookup, and VibesRide integrated with VibesOut accounts to offer or book shared rides.',
+        role: 'Founder · Full-Stack Engineer',
       },
       budokan: {
         title: 'BUDOKAN KARATE',

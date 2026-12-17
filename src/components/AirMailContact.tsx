@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, useTexture } from '@react-three/drei';
+import { T, EN } from '../i18n/site';
 
 export interface DaniloLocation {
   city: string;
@@ -522,7 +523,7 @@ function GlobeScene({ location, phase, foldProgressRef, positionProgressRef, fli
             <Html position={pinTip} center style={{ pointerEvents: 'none' }}>
               <div className="am-landed-pill">
                 <i className="am-lp-dot" aria-hidden="true" />
-                <span>Atterrata a {location.city}</span>
+                <span>{T('Atterrata a', 'Landed in')} {location.city}</span>
               </div>
             </Html>
           </group>
@@ -552,7 +553,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
   const todayLabel = useMemo(
     () =>
       new Date()
-        .toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
+        .toLocaleDateString(EN ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
         .toUpperCase(),
     []
   );
@@ -561,15 +562,15 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
     e.preventDefault();
     if (phase !== 'idle') return;
     if (!name.trim()) {
-      setError('Inserisci il tuo nome sulla cartolina prima di inviarla.');
+      setError(T('Inserisci il tuo nome sulla cartolina prima di inviarla.', 'Add your name to the postcard before sending it.'));
       return;
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Inserisci una tua email valida così Danilo può risponderti.');
+      setError(T('Inserisci una tua email valida così Danilo può risponderti.', 'Enter a valid email so Danilo can reply to you.'));
       return;
     }
     if (!message.trim()) {
-      setError('Scrivi un messaggio sulla cartolina prima di farla decollare!');
+      setError(T('Scrivi un messaggio sulla cartolina prima di farla decollare!', 'Write a message on the postcard before it takes off!'));
       return;
     }
     setError('');
@@ -599,7 +600,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
             return { ok: true, localMock: true };
           }
           const body = await res.json().catch(() => ({}));
-          return { ok: false, error: body.error || 'Impossibile inviare l’email in questo momento.' };
+          return { ok: false, error: body.error || T('Impossibile inviare l’email in questo momento.', 'Unable to send the email right now.') };
         }
 
         const data = await res.json().catch(() => ({}));
@@ -608,7 +609,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
           return { ok: true, localMock: true };
         }
-        return { ok: false, error: err?.message || 'Errore di rete durante l’invio.' };
+        return { ok: false, error: err?.message || T('Errore di rete durante l’invio.', 'Network error while sending.') };
       }
     })();
 
@@ -643,13 +644,13 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
             positionProgressRef.current = 0;
             flightProgressRef.current = 0;
             setPhase('idle');
-            setError(result.error || 'Errore durante l’invio. Riprova o scrivi a danilo.mastropaolo05@gmail.com');
+            setError(result.error || T('Errore durante l’invio. Riprova o scrivi a danilo.mastropaolo05@gmail.com', 'Error while sending. Try again or write to danilo.mastropaolo05@gmail.com'));
             return;
           }
           if (result.localMock || result.mock) {
-            setDeliveryNote('Modalità anteprima locale: in produzione l’email viene recapitata via Resend.');
+            setDeliveryNote(T('Modalità anteprima locale: in produzione l’email viene recapitata via Resend.', 'Local preview mode: in production the email is delivered via Resend.'));
           } else {
-            setDeliveryNote(`Email recapitata a Danilo (${location.city})!`);
+            setDeliveryNote(T(`Email recapitata a Danilo (${location.city})!`, `Email delivered to Danilo (${location.city})!`));
           }
           setPhase('landed');
         });
@@ -669,7 +670,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
 
   const previewText =
     message.trim() ||
-    `Ciao Danilo! Ti scrivo per parlarti di un'idea o di un progetto da costruire insieme...`;
+    T(`Ciao Danilo! Ti scrivo per parlarti di un'idea o di un progetto da costruire insieme...`, `Hi Danilo! I'm writing to talk about an idea or a project to build together...`);
 
   const isBusy = phase === 'origami' || phase === 'position' || phase === 'flying';
 
@@ -704,7 +705,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
             </div>
             <p className="am-pc-body">{previewText}</p>
             <div className="am-pc-foot">
-              <span>{name.trim() ? `— ${name.trim()}` : '— In partenza'}</span>
+              <span>{name.trim() ? `— ${name.trim()}` : T('— In partenza', '— Departing')}</span>
               <span>→ {location.city}</span>
             </div>
           </div>
@@ -713,7 +714,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
 
       <form className="am-composer" onSubmit={handleSend} noValidate>
         <div className="am-comp-head">
-          <span className="am-to">A</span>
+          <span className="am-to">{T('A', 'To')}</span>
           <span className="am-recip">
             <img src="/danilo-profile.jpg" alt="Danilo" />
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -727,7 +728,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
           <input
             type="text"
             className="am-in"
-            placeholder="Il tuo nome"
+            placeholder={T('Il tuo nome', 'Your name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={phase !== 'idle'}
@@ -736,7 +737,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
           <input
             type="email"
             className="am-in"
-            placeholder="La tua email"
+            placeholder={T('La tua email', 'Your email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={phase !== 'idle'}
@@ -748,7 +749,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
         <textarea
           className="am-ta"
           rows={2}
-          placeholder={`Scrivi una cartolina verso ${location.city}...`}
+          placeholder={T(`Scrivi una cartolina verso ${location.city}...`, `Write a postcard to ${location.city}...`)}
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
@@ -763,13 +764,13 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
 
         <div className="am-comp-foot">
           <div className="am-status">
-            {phase === 'idle' && <span>Pronta al decollo per {location.city}</span>}
-            {phase === 'origami' && <span>Piegando la cartolina in 3D...</span>}
-            {phase === 'position' && <span>Posizionamento in orbita...</span>}
-            {phase === 'flying' && <span>In volo verso {location.city}...</span>}
+            {phase === 'idle' && <span>{T('Pronta al decollo per', 'Ready for takeoff to')} {location.city}</span>}
+            {phase === 'origami' && <span>{T('Piegando la cartolina in 3D...', 'Folding the postcard in 3D...')}</span>}
+            {phase === 'position' && <span>{T('Posizionamento in orbita...', 'Moving into orbit...')}</span>}
+            {phase === 'flying' && <span>{T('In volo verso', 'Flying to')} {location.city}...</span>}
             {phase === 'landed' && (
               <button type="button" className="am-again" onClick={reset}>
-                Scrivi un’altra cartolina
+                {T('Scrivi un’altra cartolina', 'Write another postcard')}
               </button>
             )}
           </div>
@@ -777,7 +778,7 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
           <button type="submit" className={`am-send phase-${phase}`} disabled={phase !== 'idle'}>
             {phase === 'idle' && (
               <>
-                Invia
+                {T('Invia', 'Send')}
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                 </svg>
@@ -785,13 +786,13 @@ export function AirMailContact({ location = DEFAULT_DANILO_LOCATION }: { locatio
             )}
             {isBusy && (
               <>
-                Invio
+                {T('Invio', 'Sending')}
                 <i className="am-spin" aria-hidden="true" />
               </>
             )}
             {phase === 'landed' && (
               <>
-                Inviata
+                {T('Inviata', 'Sent')}
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
                   <path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5" />

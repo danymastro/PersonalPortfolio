@@ -146,6 +146,18 @@ export const PORTFOLIO_DATA = {
       kind: 'product',
     },
     {
+      id: 'mopass',
+      slug: 'mopass',
+      year: '2026',
+      accentColor: '#D0FF71',
+      rotation: '-rotate-1',
+      hoverRotation: 'group-hover:-rotate-3',
+      image: '/projects/mopass.webp',
+      stack: ['React', 'TypeScript', 'OpenStreetMap', 'VibesRide', 'Cloudflare'],
+      liveUrl: 'https://mopass.app',
+      kind: 'product',
+    },
+    {
       id: 'budokan',
       slug: 'budokan-karate',
       year: '2026',

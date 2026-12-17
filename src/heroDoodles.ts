@@ -1,3 +1,4 @@
+import { T as TR } from './i18n/site';
 /**
  * Header v2 — sticker e doodle "fatti a mano" (roughjs, seed fissi, nessuna immagine).
  * Ogni sticker: ombra, bordo bianco die-cut, colore leggermente fuori registro, inchiostro
@@ -286,6 +287,6 @@ export const HERO_ART_HTML =
 const sc = (d: string) => `<path d="${d}" pathLength="1"/>`;
 export const HERO_DECO_HTML = `<div class="v2-hc" aria-hidden="true">
 <svg class="ann ann-circle" id="annCircle" ></svg>
-<div class="ann ann-note" id="annNote"><svg class="ann-arr" viewBox="0 0 120 80"><path d="M110 70C80 66 50 40 22 10" pathLength="1"/><path d="M42 12L20 8L16 30" pathLength="1"/></svg><span>…e io lo <br class="mb">sistemo ✓</span></div>
+<div class="ann ann-note" id="annNote"><svg class="ann-arr" viewBox="0 0 120 80"><path d="M110 70C80 66 50 40 22 10" pathLength="1"/><path d="M42 12L20 8L16 30" pathLength="1"/></svg><span>${TR('…e io lo <br class="mb">sistemo ✓', '…and I <br class="mb">fix it ✓')}</span></div>
 <svg class="ann ann-spark" id="annSpark" viewBox="0 0 60 60">${sc('M30 4V20')}${sc('M50 14L40 24')}${sc('M56 36H42')}</svg>
 </div>`;

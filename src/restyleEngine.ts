@@ -1,5 +1,7 @@
 // @ts-nocheck
 import Lenis from 'lenis';
+import { EN, T, mergeEn } from './i18n/site';
+import { EN_PLACES, EN_STOPS, EN_WORK, EN_PROC } from './i18n/enEngine';
 
 export function initRestyleEngine(): void {
   const $ = (s: string, r: ParentNode = document) => r.querySelector(s);
@@ -307,6 +309,40 @@ export function initRestyleEngine(): void {
       shots: ['/danilo-stage.jpg', '/danilo-websummit.jpg']
     },
     {
+      id: 'mopass',
+      bg: 'radial-gradient(120% 80% at 15% 0%, #E7FFAA 0%, transparent 55%), radial-gradient(90% 70% at 100% 100%, #15803D 0%, transparent 60%), linear-gradient(165deg, #D0FF71, #22C55E)',
+      glow: '#84CC16',
+      face: ['mid', 'Molise', 'Bus & VibesRide'],
+      name: 'MoPass',
+      co: 'Ecosistema VibesOut · Web App',
+      t: '#ECFCCB',
+      c: '#4D7C0F',
+      icon: 'pin',
+      cs: 'https://mopass.app',
+      csLabel: 'Apri mopass.app',
+      status: 'Live (Fase pilota)',
+      pitch: 'Autobus e passaggi in auto in Molise, in un posto solo: via i PDF sparsi per gli orari e carpooling organizzato per le serate verso gli eventi.',
+      meta: [
+        ['Ruolo', 'Founder & Full-Stack Engineer'],
+        ['Anno', '2026'],
+        ['Stack', 'React, TypeScript, OpenStreetMap, VibesOut Auth, Cloudflare']
+      ],
+      problem:
+        'In Molise chi doveva prendere un autobus era costretto a cercare tra PDF disorganizzati e siti diversi per capire orari e linee, senza mai sapere con certezza come tornare. In più, la sera molte persone restavano bloccate senza mezzi per questioni logistiche.',
+      did: [
+        'Aggregazione degli orari pubblici (fase pilota: Campobasso e linee regionali) in un’unica ricerca istantanea con controllo del ritorno («Posso tornare?»)',
+        'Mappa interattiva delle fermate vicine su dati OpenStreetMap senza bisogno di login per consultare le corse',
+        'Integrazione di VibesRide per offrire o prenotare passaggi in auto condivisi verso eventi e serate con sola condivisione delle spese',
+        'Collegamento nativo con l’account VibesOut e chat dedicata solo quando si pubblica o prenota un passaggio'
+      ],
+      res: [
+        ['Zero PDF', 'orari e linee in un’unica ricerca'],
+        ['VibesRide', 'passaggi in auto per le serate'],
+        ['Open', 'consultazione orari senza account']
+      ],
+      shots: ['/projects/mopass.webp']
+    },
+    {
       id: 'budokan',
       bg: 'radial-gradient(120% 80% at 15% 0%, #FFC9A8 0%, transparent 55%), radial-gradient(90% 70% at 100% 100%, #C2410C 0%, transparent 60%), linear-gradient(165deg, #FB923C, #EA580C)',
       glow: '#F97316',
@@ -456,6 +492,8 @@ export function initRestyleEngine(): void {
     ['Deploy sull’edge', 'Cloudflare, DNS, SSL e CI/CD.', '#FFD23F'],
     ['Handover tuo 100%', 'Codice, docs e supporto inclusi.', '#9FD3FF']
   ];
+
+  if (EN) { mergeEn(PLACES, EN_PLACES); mergeEn(STOPS, EN_STOPS); mergeEn(WORK, EN_WORK); mergeEn(PROC, EN_PROC); }
 
   /* ---------- smooth scroll ---------- */
   const lenis =
@@ -813,7 +851,7 @@ void main() {
       ? `<p>Galleria</p><div style="--n:${ph.length}">${ph
           .map(
             ([src, cap], k) =>
-              `<button type="button" class="jc-ph" data-sg="${k}" aria-label="Apri foto: ${cap}" style="--r:${[-3, 2, -1.5][k % 3]}deg"><span class="ph${
+              `<button type="button" class="jc-ph" data-sg="${k}" aria-label="${T('Apri foto', 'Open photo')}: ${cap}" style="--r:${[-3, 2, -1.5][k % 3]}deg"><span class="ph${
                 src ? '' : ' empty'
               }">${src ? `<img src="${src}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24">${ICONS.camera}</svg>`}</span><small>${cap}</small></button>`
           )
@@ -879,7 +917,7 @@ void main() {
   });
   places.id = 'places';
   places.className = 'places';
-  places.setAttribute('aria-label', 'Luoghi nella valle');
+  places.setAttribute('aria-label', T('Luoghi nella valle', 'Places in the valley'));
   places.innerHTML = Object.entries(PLACES)
     .map(([id, P]) => `<button type="button" data-id="${id}" style="--c:${P.c}">${id === 'me' ? 'Danilo' : P.t.replace(/,.*/, '')}</button>`)
     .join('');
@@ -992,7 +1030,7 @@ void main() {
   });
   addEventListener('pointerup', () => (drag0 = null));
   setTimeout(() => stage.classList.add('ready'), 2600);
-  if (!hoverable) hint.innerHTML = hint.innerHTML.replace('clicca un luogo', 'tocca un luogo');
+  if (!hoverable) hint.innerHTML = hint.innerHTML.replace(T('clicca un luogo', 'click a place'), T('tocca un luogo', 'tap a place'));
 
   const phHero = $('.ph-hero');
   function frameValley(dt, y) {
@@ -1459,8 +1497,8 @@ void main() {
     h += `<path d="${main}" fill="none" stroke="#EDC458" stroke-width="30" stroke-linecap="round"/><path d="${main}" fill="none" stroke="#FCDE86" stroke-width="24" stroke-linecap="round"/>`;
     h += `<g transform="translate(${HX - 260} ${HY + 420})"><rect x="-30" y="-14" width="60" height="28" rx="6" fill="#fff" stroke="#E4B847" stroke-width="2.5"/><text y="7" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="17" fill="#8A6A1E">SS87</text></g>`;
     h += `<path d="${heartD}" fill="none" stroke="#DCD5C9" stroke-width="34" stroke-linejoin="round"/><path d="${heartD}" fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linejoin="round"/>`;
-    h += `<g font-family="${FONT}" font-weight="700" fill="#8C9096" stroke="${LAND}" stroke-width="10" paint-order="stroke" stroke-linejoin="round" letter-spacing="14" text-anchor="middle" font-size="44"><text x="${HX - 1000}" y="${HY + 250}">CAMPOBASSO</text><text x="${HX + 1000}" y="${HY + 250}">WEB SUMMIT &amp; MONDO</text></g>`;
-    h += `<g font-family="${FONT}" font-weight="600" font-size="22" fill="#6E9FCB" text-anchor="middle"><text x="${HX - 1000}" y="${HY - 72}">11 Maggio 2005 → Oggi</text></g>`;
+    h += `<g font-family="${FONT}" font-weight="700" fill="#8C9096" stroke="${LAND}" stroke-width="10" paint-order="stroke" stroke-linejoin="round" letter-spacing="14" text-anchor="middle" font-size="44"><text x="${HX - 1000}" y="${HY + 250}">CAMPOBASSO</text><text x="${HX + 1000}" y="${HY + 250}">${T('WEB SUMMIT &amp; MONDO', 'WEB SUMMIT &amp; WORLD')}</text></g>`;
+    h += `<g font-family="${FONT}" font-weight="600" font-size="22" fill="#6E9FCB" text-anchor="middle"><text x="${HX - 1000}" y="${HY - 72}">${T('11 Maggio 2005 → Oggi', '11 May 2005 → Today')}</text></g>`;
 
     const d = heartD;
     const gnd = (x, y, w) => `<ellipse cx="${x}" cy="${y + 3}" rx="${w / 2}" ry="${Math.max(10, w * 0.075)}" fill="#3A2A12" opacity=".09"/>`;
@@ -1495,7 +1533,7 @@ void main() {
       lmH += `<g class="lm" id="lm${i}">${simpleBuilding(st.at[0], st.at[1] - 40, st.c, st.when)}</g>`;
     });
     h += `<g font-family="${FONT}" font-weight="800" font-size="22"><g transform="translate(${HX - 70} ${HY - 1660})"><path d="M0 0v-70" stroke="#13233A" stroke-width="4"/><path d="M0 -70h64l-10 14 10 14h-64z" fill="#16A34A"/><text x="8" y="-49" fill="#fff" font-size="15">2005</text></g>
-      <g transform="translate(${HX + 40} ${HY - 1660})"><path d="M0 0v-70" stroke="#13233A" stroke-width="4"/><path d="M0 -70h72l-10 14 10 14h-72z" fill="#4285F4"/><text x="8" y="-49" fill="#fff" font-size="15">OGGI</text></g></g>`;
+      <g transform="translate(${HX + 40} ${HY - 1660})"><path d="M0 0v-70" stroke="#13233A" stroke-width="4"/><path d="M0 -70h72l-10 14 10 14h-72z" fill="#4285F4"/><text x="8" y="-49" fill="#fff" font-size="15">${T('OGGI', 'TODAY')}</text></g></g>`;
     rtH += `<path id="ghostPath" d="${d}" fill="none" stroke="#4285F4" stroke-opacity=".8" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
     rtH += `<path id="casing" d="${d}" fill="none" stroke="#1A5FD0" stroke-width="15" stroke-linecap="round"/><path id="carve" d="${d}" fill="none" stroke="#4285F4" stroke-width="10" stroke-linecap="round"/>`;
     mapArt.setAttribute('viewBox', `0 0 ${MW} ${MH}`);
@@ -1692,7 +1730,7 @@ void main() {
       m.style.setProperty('--c', st.c);
       m.style.left = st.at[0] + 'px';
       m.style.top = st.at[1] + 'px';
-      m.setAttribute('aria-label', `Vai a ${st.when}: ${st.name}`);
+      m.setAttribute('aria-label', `${T('Vai a', 'Go to')} ${st.when}: ${st.name}`);
       m.innerHTML = `<span class="halo"></span><span class="dot"></span><span class="pinhead">${pinShape(st.c)}<span class="ic"><svg viewBox="0 0 24 24">${ICONS[st.icon]}</svg></span></span><span class="nm">${st.name}</span>`;
       m.addEventListener('click', () => {
         if (!dragMoved) walkTo(i);
@@ -1761,7 +1799,7 @@ void main() {
       .map(
         ([src, cap], n) =>
           `<figure class="lb-slide" style="margin:0"><div class="frame" style="--rot:${[-1.6, 1.2, -0.8][n % 3]}deg">${
-            src ? `<img src="${src}" alt="${cap}">` : `<div class="empty"><svg viewBox="0 0 24 24">${ICONS.camera}</svg>Foto in arrivo</div>`
+            src ? `<img src="${src}" alt="${cap}">` : `<div class="empty"><svg viewBox="0 0 24 24">${ICONS.camera}</svg>${T('Foto in arrivo', 'Photo coming soon')}</div>`
           }<figcaption>${cap}</figcaption></div></figure>`
       )
       .join('');
@@ -1808,7 +1846,7 @@ void main() {
       <div class="jc-bd"><h3>${st.title}</h3><p class="txt">${st.txt}</p><button type="button" class="jc-more" aria-expanded="false">Leggi di più</button>
       ${
         st.share
-          ? `<div class="jc-share"><a href="${IG}" target="_blank" rel="noopener"><i style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)"><svg viewBox="0 0 24 24">${ICONS.ig}</svg></i><div>@danilo.mastropaolo<span>Build in public su Instagram</span></div><em>↗</em></a><a href="${LI}" target="_blank" rel="noopener"><i style="background:#0A66C2"><svg viewBox="0 0 24 24">${ICONS.in}</svg></i><div>Danilo Mastropaolo<span>Progetti e network su LinkedIn</span></div><em>↗</em></a></div>`
+          ? `<div class="jc-share"><a href="${IG}" target="_blank" rel="noopener"><i style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)"><svg viewBox="0 0 24 24">${ICONS.ig}</svg></i><div>@danilo.mastropaolo<span>${T('Build in public su Instagram', 'Building in public on Instagram')}</span></div><em>↗</em></a><a href="${LI}" target="_blank" rel="noopener"><i style="background:#0A66C2"><svg viewBox="0 0 24 24">${ICONS.in}</svg></i><div>Danilo Mastropaolo<span>${T('Progetti e network su LinkedIn', 'Projects and network on LinkedIn')}</span></div><em>↗</em></a></div>`
           : ''
       }
       ${st.stats ? `<ul class="jc-stats">${st.stats.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul>` : ''}
@@ -1817,12 +1855,12 @@ void main() {
           ? `<div class="jc-gal"><p>Galleria</p><div style="--n:${st.photos.length}">${st.photos
               .map(
                 ([src, cap], k) =>
-                  `<button type="button" class="jc-ph" data-lb="${k}" aria-label="Apri foto: ${cap}" style="--r:${[-3, 2, -1.5][k % 3]}deg"><span class="ph"><img src="${src}" alt="" loading="lazy"></span><small>${cap}</small></button>`
+                  `<button type="button" class="jc-ph" data-lb="${k}" aria-label="${T('Apri foto', 'Open photo')}: ${cap}" style="--r:${[-3, 2, -1.5][k % 3]}deg"><span class="ph"><img src="${src}" alt="" loading="lazy"></span><small>${cap}</small></button>`
               )
               .join('')}</div></div>`
           : ''
       }
-      ${st.work ? `<div class="jc-act"><button type="button" class="cbtn" data-case="${st.work}">Apri case study<svg viewBox="0 0 24 24">${ICONS.arrowR}</svg></button></div>` : ''}</div>`;
+      ${st.work ? `<div class="jc-act"><button type="button" class="cbtn" data-case="${st.work}">${T('Apri case study', 'Open case study')}<svg viewBox="0 0 24 24">${ICONS.arrowR}</svg></button></div>` : ''}</div>`;
   }
   function showCard(i) {
     if (lastCard === i) return;
@@ -1873,7 +1911,7 @@ void main() {
     if (mo) {
       const o = jcard.classList.toggle('open');
       mo.setAttribute('aria-expanded', String(o));
-      mo.textContent = o ? 'Mostra meno' : 'Leggi di più';
+      mo.textContent = o ? T('Mostra meno', 'Show less') : T('Leggi di più', 'Read more');
       if (!o) jcard.scrollTop = 0;
       return;
     }
@@ -1925,7 +1963,7 @@ void main() {
   function layoutJourney() {
     jCar = vw <= 1100;
     journey.classList.toggle('jcm', jCar);
-    $('.j-how').textContent = jCar ? 'Tocca le tappe o scorri la mappa.' : 'Scorri per camminare lungo il percorso.';
+    $('.j-how').textContent = jCar ? T('Tocca le tappe o scorri la mappa.', 'Tap the stops or drag the map.') : T('Scorri per camminare lungo il percorso.', 'Scroll to walk along the path.');
     jTrack.style.height = jCar ? '' : DONE.j ? '100vh' : N * 84 + 200 + 'vh';
     jTop = top(jTrack);
     jRange = Math.max(1, jTrack.offsetHeight - vh);
@@ -2113,7 +2151,7 @@ void main() {
       tg(b, 'done', ph.pos >= i - 0.08 && ph.k > 0.5);
     });
     {
-      const yt = active >= 0 ? `${STOPS[active].when} · ${STOPS[active].place}` : '2005 → oggi';
+      const yt = active >= 0 ? `${STOPS[active].when} · ${STOPS[active].place}` : T('2005 → oggi', '2005 → today');
       if (yt !== frameJourney.yt) {
         frameJourney.yt = yt;
         jtlYr.textContent = yt;
@@ -2141,7 +2179,7 @@ void main() {
     $('#jcPrev').disabled = jIdx < 0;
     $('#jcCount').textContent = jIdx < 0 ? '' : `${jIdx + 1} / ${N}`;
     $('#jcNext').innerHTML =
-      jIdx < 0 ? 'Inizia il percorso <span aria-hidden="true">→</span>' : jIdx === N - 1 ? 'Vedi i progetti <span aria-hidden="true">↓</span>' : 'Prossima tappa <span aria-hidden="true">→</span>';
+      jIdx < 0 ? T('Inizia il percorso', 'Start the journey') + ' <span aria-hidden="true">→</span>' : jIdx === N - 1 ? T('Vedi i progetti', 'See the projects') + ' <span aria-hidden="true">↓</span>' : T('Prossima tappa', 'Next stop') + ' <span aria-hidden="true">→</span>';
     journey.classList.toggle('started', jIdx >= 0);
   }
   function walkTo(i) {
@@ -2178,7 +2216,7 @@ void main() {
     if (!bar) return;
     const close = $('#csClose', bar);
     if (close) {
-      close.setAttribute('aria-label', 'Indietro');
+      close.setAttribute('aria-label', T('Indietro', 'Back'));
       close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
     }
     [...bar.children].forEach((c) => {
@@ -2186,7 +2224,7 @@ void main() {
     });
     const r = document.createElement('div');
     r.className = 'cs-right';
-    r.innerHTML = `<span class="cs-ttl">${w.name}</span><button type="button" class="cs-theme" aria-label="Cambia tema"><span class="ct-i"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="ct-l"><span class="ct-n">Notte</span><span class="ct-d">Giorno</span></span></button>`;
+    r.innerHTML = `<span class="cs-ttl">${w.name}</span><button type="button" class="cs-theme" aria-label="${T('Cambia tema', 'Switch theme')}"><span class="ct-i"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="ct-l"><span class="ct-n">${T('Notte', 'Night')}</span><span class="ct-d">${T('Giorno', 'Day')}</span></span></button>`;
     bar.appendChild(r);
     if (!$('.cs-prog', csEl)) {
       const pg = document.createElement('div');
@@ -2217,16 +2255,16 @@ void main() {
   function csHTML(w) {
     const i = WORK.indexOf(w);
     const others = WORK.filter((x) => x.id !== w.id).slice(0, 3);
-    return `<div class="cs-bar"><button class="cs-close" id="csClose" type="button"><span class="ar" aria-hidden="true">←</span>Chiudi</button><a class="cs-full" href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || 'Vedi progetto'} ↗</a></div>
+    return `<div class="cs-bar"><button class="cs-close" id="csClose" type="button"><span class="ar" aria-hidden="true">←</span>${T('Chiudi', 'Close')}</button><a class="cs-full" href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || T('Vedi progetto', 'View project')} ↗</a></div>
       <header class="cs-hero cs-in"><span class="k"><i><svg viewBox="0 0 24 24">${ICONS[w.icon]}</svg></i>${String(i + 1).padStart(2, '0')} · ${w.co}</span><h2>${w.name}</h2><p class="pitch">${w.pitch}</p>
         <ul class="cs-meta">${w.meta.map(([b, t]) => `<li><b>${b}</b>${t}</li>`).join('')}</ul></header>
       ${w.shots.length ? `<div class="cs-shots cs-in">${w.shots.map((src) => `<img src="${src}" alt="${w.name}" loading="lazy">`).join('')}</div>` : ''}
       <div class="cs-body cs-in"><div>
         <section class="cs-sec"><h3>Il problema</h3><p>${w.problem}</p></section>
-        <section class="cs-sec"><h3>Cosa ho costruito</h3><ol>${w.did.map((t) => `<li>${t}</li>`).join('')}</ol></section>
-        ${w.res.length ? `<section class="cs-sec"><h3>Risultati</h3><ul class="cs-res">${w.res.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul></section>` : ''}
+        <section class="cs-sec"><h3>${T('Cosa ho costruito', 'What I built')}</h3><ol>${w.did.map((t) => `<li>${t}</li>`).join('')}</ol></section>
+        ${w.res.length ? `<section class="cs-sec"><h3>${T('Risultati', 'Results')}</h3><ul class="cs-res">${w.res.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul></section>` : ''}
         <section class="cs-sec"><h3>Altri progetti</h3><div class="cs-end">${others.map((o) => `<button type="button" data-switch="${o.id}">${o.name} →</button>`).join('')}</div></section>
-        <section class="cs-sec"><h3>Vuoi vedere di più?</h3><div class="cs-end"><a href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || 'Apri progetto'} ↗</a><button type="button" data-close>Chiudi</button></div></section>
+        <section class="cs-sec"><h3>${T('Vuoi vedere di più?', 'Want to see more?')}</h3><div class="cs-end"><a href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || T('Apri progetto', 'Open project')} ↗</a><button type="button" data-close>${T('Chiudi', 'Close')}</button></div></section>
       </div></div>`;
   }
 
@@ -2414,10 +2452,10 @@ void main() {
       text = $('#mailText').textContent;
     const done = () => {
       b.classList.add('ok');
-      b.title = 'Copiata!';
+      b.title = T('Copiata!', 'Copied!');
       setTimeout(() => {
         b.classList.remove('ok');
-        b.title = 'Copia email';
+        b.title = T('Copia email', 'Copy email');
       }, 1800);
     };
     try {
@@ -2493,7 +2531,7 @@ void main() {
   /* =========================================================
      9 · BOOK A FREE CALL MODAL
      ========================================================= */
-  const BK_SVC = ['Piattaforma / Gestionale', 'Sito web o E-commerce', 'App iOS & Android', 'Automazione / Agente AI', 'Video, Motion & Brand', 'Firmware & IoT'];
+  const BK_SVC = T(['Piattaforma / Gestionale', 'Sito web o E-commerce', 'App iOS & Android', 'Automazione / Agente AI', 'Video, Motion & Brand', 'Firmware & IoT'], ['Platform / Management system', 'Website or E-commerce', 'iOS & Android app', 'AI Automation / Agent', 'Video, Motion & Brand', 'Firmware & IoT']);
   let bkEl = null,
     bkLast = null;
   const bkClose = () => {
@@ -2510,18 +2548,18 @@ void main() {
     bkEl.setAttribute('aria-labelledby', 'bkTitle');
     bkEl.dataset.lenisPrevent = '';
     bkEl.innerHTML = `<form class="nw-sheet bk-sheet" novalidate>
-      <button class="nw-x" type="button" data-bk-x aria-label="Chiudi">&times;</button>
+      <button class="nw-x" type="button" data-bk-x aria-label="${T('Chiudi', 'Close')}">&times;</button>
       <div class="bk-step1">
-        <p class="nw-k">Chiamata gratuita · 30 minuti</p>
-        <h3 id="bkTitle">Raccontami il problema.</h3>
-        <p class="bk-lead">Ti rispondo entro <b>24 ore</b> con una prima ipotesi di soluzione, tempistiche e costi chiari.</p>
+        <p class="nw-k">${T('Chiamata gratuita · 30 minuti', 'Free call · 30 minutes')}</p>
+        <h3 id="bkTitle">${T('Raccontami il problema.', 'Tell me the problem.')}</h3>
+        <p class="bk-lead">${T('Ti rispondo entro <b>24 ore</b> con una prima ipotesi di soluzione, tempistiche e costi chiari.', 'I’ll reply within <b>24 hours</b> with a first idea of the solution, clear timelines and costs.')}</p>
         <div class="nw-two">
-          <label class="nw-f"><span>Nome / Azienda</span><input name="co" maxlength="60" required></label>
-          <label class="nw-f"><span>La tua email</span><input name="role" type="email" maxlength="80" required></label>
+          <label class="nw-f"><span>${T('Nome / Azienda', 'Name / Company')}</span><input name="co" maxlength="60" required></label>
+          <label class="nw-f"><span>${T('La tua email', 'Your email')}</span><input name="role" type="email" maxlength="80" required></label>
         </div>
-        <div class="nw-f"><span>Di cosa hai bisogno? <em>scegli una o più</em></span><div class="bk-svc" role="group">${BK_SVC.map((t) => `<button type="button" aria-pressed="false">${t}</button>`).join('')}</div></div>
+        <div class="nw-f"><span>${T('Di cosa hai bisogno?', 'What do you need?')} <em>${T('scegli una o più', 'pick one or more')}</em></span><div class="bk-svc" role="group">${BK_SVC.map((t) => `<button type="button" aria-pressed="false">${t}</button>`).join('')}</div></div>
         <p class="nw-err" role="alert"></p>
-        <button class="nw-go" type="submit">Invia richiesta via Email →</button>
+        <button class="nw-go" type="submit">${T('Invia richiesta via Email →', 'Send request by email →')}</button>
       </div>
     </form>`;
     document.body.appendChild(bkEl);
@@ -2542,16 +2580,16 @@ void main() {
         role = f.role.value.trim(),
         svc = $$('.bk-svc button[aria-pressed="true"]', bkEl).map((b) => b.textContent);
       if (!co) {
-        err.textContent = 'Inserisci il tuo nome o azienda.';
+        err.textContent = T('Inserisci il tuo nome o azienda.', 'Please enter your name or company.');
         f.co.focus();
         return;
       }
       if (!svc.length) {
-        err.textContent = 'Seleziona almeno un’area.';
+        err.textContent = T('Seleziona almeno un’area.', 'Please select at least one area.');
         return;
       }
-      const subj = encodeURIComponent(`Nuovo progetto — ${co}`);
-      const body = encodeURIComponent(`Ciao Danilo,\n\nNome / Azienda: ${co}\nEmail: ${role}\nInteresse: ${svc.join(', ')}\n\nTi racconto il problema:\n`);
+      const subj = encodeURIComponent(T(`Nuovo progetto — ${co}`, `New project — ${co}`));
+      const body = encodeURIComponent(T(`Ciao Danilo,\n\nNome / Azienda: ${co}\nEmail: ${role}\nInteresse: ${svc.join(', ')}\n\nTi racconto il problema:\n`, `Hi Danilo,\n\nName / Company: ${co}\nEmail: ${role}\nInterested in: ${svc.join(', ')}\n\nHere's the problem:\n`));
       window.location.href = `mailto:${EMAIL}?subject=${subj}&body=${body}`;
       bkClose();
     });
@@ -2581,7 +2619,7 @@ void main() {
     const paint = () => {
       if (!btn) return;
       btn.setAttribute('aria-pressed', String(!muted));
-      btn.setAttribute('aria-label', muted ? 'Effetti sonori spenti' : 'Effetti sonori attivi');
+      btn.setAttribute('aria-label', muted ? T('Effetti sonori spenti', 'Sound effects off') : T('Effetti sonori attivi', 'Sound effects on'));
     };
     const ensure = () => {
       if (!ctx) {
@@ -2749,15 +2787,15 @@ void main() {
     const CLICK = 'a, button, summary, select, label, [role="button"], [data-read], [data-open], [data-case], .pin, .hot, .wk';
     const TEXT = 'input, textarea, select, [contenteditable="true"], iframe';
     const WORDS = [
-      ['.cs-close, .nw-x, .nw-rd-x, .nw-all-x, #s-x, .sheet .x', 'Chiudi'],
-      ['.nw-card[data-read]', 'Leggi'],
-      ['.nw-ghost, #nwOpen', 'Scrivi'],
-      ['.pin, .ph-pin', 'Apri'],
-      ['[data-case], .wk, #nwView', 'Vedi'],
-      ['.arcade-joy', 'Gioca!'],
-      ['.sticky, .desk .item', 'Sposta'],
-      ['.theme-btn', 'Tema'],
-      ['a[data-book], a[data-go-contact]', 'Parliamone']
+      ['.cs-close, .nw-x, .nw-rd-x, .nw-all-x, #s-x, .sheet .x', T('Chiudi', 'Close')],
+      ['.nw-card[data-read]', T('Leggi', 'Read')],
+      ['.nw-ghost, #nwOpen', T('Scrivi', 'Write')],
+      ['.pin, .ph-pin', T('Apri', 'Open')],
+      ['[data-case], .wk, #nwView', T('Vedi', 'View')],
+      ['.arcade-joy', T('Gioca!', 'Play!')],
+      ['.sticky, .desk .item', T('Sposta', 'Move')],
+      ['.theme-btn', T('Tema', 'Theme')],
+      ['a[data-book], a[data-go-contact]', T('Parliamone', 'Let’s talk')]
     ];
     let x = 0,
       y = 0,
@@ -2964,7 +3002,7 @@ void main() {
         if (t) t.textContent = on ? 'Beat It · Playing ♪' : 'Beat It · MJ';
       }
       if (vinylPlay) {
-        vinylPlay.textContent = on ? 'Metti in pausa Beat It' : 'Riproduci Beat It ♪';
+        vinylPlay.textContent = on ? T('Metti in pausa Beat It', 'Pause Beat It') : T('Riproduci Beat It ♪', 'Play Beat It ♪');
       }
     }
 
@@ -3035,7 +3073,7 @@ void main() {
   (() => {
     const root = document.documentElement,
       btn = $('#themeBtn');
-    const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Passa alla modalità giorno' : 'Passa alla modalità notte');
+    const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? T('Passa alla modalità giorno', 'Switch to day mode') : T('Passa alla modalità notte', 'Switch to night mode'));
     const set = (t) => {
       root.dataset.theme = t;
       label();

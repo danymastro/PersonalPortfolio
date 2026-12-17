@@ -4,8 +4,10 @@ import { initRestyleEngine } from './restyleEngine';
 import { GsapStackSection } from './components/GsapStackSection';
 import { DaniloLanyard } from './components/DaniloLanyard';
 import { AirMailContact } from './components/AirMailContact';
-import { ProjectsFolders } from './components/ProjectsFolders';
+import { ProjectsBinder } from './components/ProjectsBinder';
 import { HERO_ART_HTML, HERO_DECO_HTML } from './heroDoodles';
+import { T, localizeHtml, switchLang } from './i18n/site';
+import { PAGE_EN } from './i18n/pageEn';
 
 class SafeBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -25,7 +27,9 @@ const BRUSH_SUN =
 
 const STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 7.1L21 5l-3.6 6.5L24 14l-7.1 1.3L19 22l-7-3.9L5 22l2.1-6.7L0 14l6.6-2.5L3 5l6.8 3.1z"/></svg>`;
 
-const PAGE_HTML = `
+const LANG_BTN = `<button class="lang-btn liquid-pill" id="langBtn" type="button" lang="${T('en', 'it')}" aria-label="${T('Switch to English', 'Passa all’italiano')}" title="${T('English', 'Italiano')}"><span>${T('EN', 'IT')}</span></button>`;
+
+const PAGE_HTML_SRC = `
 <header class="bar">
   <button type="button" class="sfx-btn liquid-pill" id="sfxBtn" aria-pressed="true" aria-label="Effetti sonori attivi" title="Suoni on/off">
     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
@@ -38,6 +42,7 @@ const PAGE_HTML = `
     </span>
     <span class="tl"><b class="tl-n">Notte</b><b class="tl-d">Giorno</b></span>
   </button>
+  ${LANG_BTN}
   <a class="logo liquid-pill" href="#top" data-go="top" aria-label="Danilo Mastropaolo, torna in cima">
     <i><img src="/danilo-profile.jpg" alt="Danilo Mastropaolo"><b class="jc" aria-hidden="true">DM</b></i>
     <span class="lt">Danilo Mastropaolo</span>
@@ -213,7 +218,7 @@ const PAGE_HTML = `
     <div class="brand-head">
       <div class="bh-l">
         <h2>Progetti, Siti &amp; <span class="hl b-coral" id="brandHl">Preview Live</span></h2>
-        <p class="bh-sub">Siti web reali online, piattaforme, gestionali, video e brand identity — clicca su qualsiasi finestra per aprirli dal vivo.</p>
+        <p class="bh-sub">Il mio raccoglitore: siti online, piattaforme, gestionali e video, con gli appunti di come sono nati. Sfoglialo: ogni foto e cartellino si apre dal vivo.</p>
         <a class="bh-cta" href="mailto:danilo.mastropaolo05@gmail.com" data-book><i></i>Prenota una call gratuita ↗</a>
       </div>
     </div>
@@ -282,7 +287,7 @@ const PAGE_HTML = `
       <p>Nella vita reale sono super disordinato e la mia scrivania è sempre in disordine — se vuoi puoi spostare ogni cosa (anche il joystick!) e riordinarla tu. Tranne il badge, quello è fissato e può solo penzolare.</p>
     </div>
     <div class="desk" id="desk">
-      <div class="item about pinned p2" style="left:22%;top:2%;--r:1.2deg;--pc:#2A7BD1">
+      <div class="item about pinned p2" style="left:22%;top:20px;--r:1.2deg;--pc:#2A7BD1">
         <p class="ab-k">Dietro i progetti</p>
         <h4>Non solo righe di codice.</h4>
         <b>Cosa mi muove ogni giorno</b>
@@ -307,11 +312,11 @@ const PAGE_HTML = `
         <span class="badge3d-tag">Trascina e fai oscillare il badge 3D ↕</span>
       </div>
 
-      <figure class="item polaroid pinned pol-sm pc1" style="left:59%;top:50%;--r:3.5deg;--pc:#E4402A;width:172px;margin:0"><img src="/danilo-stage.jpg" alt="Danilo Mastropaolo durante lo speech sul palco Startup Showcase al Web Summit" loading="lazy"><figcaption>Startup Showcase · Speech sul palco</figcaption></figure>
-      <figure class="item polaroid pinned pol-sm pc2" style="left:2%;top:43%;--r:-3.5deg;--pc:#7B5CD6;width:174px;margin:0"><img src="/danilo-websummit.jpg" alt="Danilo Mastropaolo al Night Summit del Web Summit di Lisbona" loading="lazy"><figcaption>Web Summit · Night Summit Lisbona</figcaption></figure>
-      <figure class="item polaroid pinned pol-sm pc3" style="left:19%;top:48%;--r:2.5deg;--pc:#2E9E6B;width:172px;margin:0"><img src="/danilo-photo-2.jpg" alt="Badge Alpha Startup di Danilo davanti al palco principale del Web Summit" loading="lazy"><figcaption>Badge Alpha Startup · Web Summit</figcaption></figure>
+      <figure class="item polaroid pinned pol-sm pc1" style="left:59%;top:500px;--r:3.5deg;--pc:#E4402A;width:172px;margin:0"><img src="/danilo-stage.jpg" alt="Danilo Mastropaolo durante lo speech sul palco Startup Showcase al Web Summit" loading="lazy"><figcaption>Startup Showcase · Speech sul palco</figcaption></figure>
+      <figure class="item polaroid pinned pol-sm pc2" style="left:2%;top:430px;--r:-3.5deg;--pc:#7B5CD6;width:174px;margin:0"><img src="/danilo-websummit.jpg" alt="Danilo Mastropaolo al Night Summit del Web Summit di Lisbona" loading="lazy"><figcaption>Web Summit · Night Summit Lisbona</figcaption></figure>
+      <figure class="item polaroid pinned pol-sm pc3" style="left:19%;top:480px;--r:2.5deg;--pc:#2E9E6B;width:172px;margin:0"><img src="/danilo-photo-2.jpg" alt="Badge Alpha Startup di Danilo davanti al palco principale del Web Summit" loading="lazy"><figcaption>Badge Alpha Startup · Web Summit</figcaption></figure>
 
-      <div class="item vinyl p5" style="left:38%;top:48%;--r:-2.5deg" tabindex="0" title="Clicca per riprodurre Beat It — Michael Jackson">
+      <div class="item vinyl p5" style="left:38%;top:480px;--r:-2.5deg" tabindex="0" title="Clicca per riprodurre Beat It — Michael Jackson">
         <div class="vn-sleeve vn-cover">
           <img src="/sounds/beat-it-cover.jpg" alt="Copertina Thriller — Beat It, Michael Jackson" loading="lazy" />
           <div class="vn-cap"><b>Beat It</b><small>Michael Jackson</small></div>
@@ -321,12 +326,12 @@ const PAGE_HTML = `
         <div class="vn-ask" role="dialog" aria-label="Musica di sottofondo"><b>Metti su Beat It?</b><a href="#music" id="vinylPlay">Riproduci Beat It ♪</a><button type="button" class="vn-x" aria-label="Chiudi">×</button></div>
       </div>
 
-      <div class="item note note-emerson taped p17" style="--sc:#FFF2A6;left:74%;top:57%;--r:-2.4deg;width:248px;color:#13233A">
+      <div class="item note note-emerson taped p17" style="--sc:#FFF2A6;left:74%;top:570px;--r:-2.4deg;width:248px;color:#13233A">
         «Ridere spesso e di gusto; ottenere il rispetto di persone intelligenti e l’affetto dei bambini; prestare orecchio alle lodi di critici sinceri e sopportare i tradimenti di falsi amici; apprezzare la bellezza; scorgere negli altri gli aspetti positivi; lasciare il mondo un pochino migliore, si tratti di un bambino guarito, di un’aiuola o del riscatto di una condizione sociale; sapere che anche una sola esistenza è stata più lieta per il fatto che tu sei esistito. Ecco, questo è avere successo.»
         <small>Ralph Waldo Emerson</small>
       </div>
 
-      <div class="item ticket pinned p7" style="left:4%;top:77%;--r:2.5deg;--pc:#D71920">
+      <div class="item ticket pinned p7" style="left:4%;top:770px;--r:2.5deg;--pc:#D71920">
         <div class="tk-main">
           <div class="tk-top"><span class="tk-air">ALPHA STARTUP</span><small>Web Summit</small></div>
           <div class="tk-route"><div><b>CB</b><span>Campobasso</span></div><i><svg viewBox="0 0 24 24"><path d="M2 13l8-1 4-8h2l-2 8 6 1 2-3h2l-1 4 1 4h-2l-2-3-6 1 2 8h-2l-4-8-8-1z"/></svg></i><div><b>LIS</b><span>Lisbona</span></div></div>
@@ -335,7 +340,7 @@ const PAGE_HTML = `
         <div class="tk-stub"><small>CB ⇄ LIS</small><i class="tk-bar"></i></div>
       </div>
 
-      <a class="item arcade-joy pinned p18" href="https://vibesout.com/games" target="_blank" rel="noopener" style="left:47%;top:74%;--r:-2.5deg;--pc:#D0FF71" aria-label="Gioca con me su VibesOut Games">
+      <a class="item arcade-joy pinned p18" href="https://vibesout.com/games" target="_blank" rel="noopener" style="left:47%;top:740px;--r:-2.5deg;--pc:#D0FF71" aria-label="Gioca con me su VibesOut Games">
         <span class="aj-led"><i aria-hidden="true"></i>PLAYER 1 READY</span>
         <div class="aj-body">
           <svg class="aj-svg" viewBox="0 0 110 86" aria-hidden="true">
@@ -368,6 +373,11 @@ const PAGE_HTML = `
           </div>
         </div>
       </a>
+
+      <!-- Web Summit: seconda fila della bacheca -->
+      <figure class="item polaroid pinned pol-sm" style="left:12%;top:985px;--r:-3deg;--pc:#E4402A;width:200px;margin:0"><img src="/web-summit-1.webp" alt="Lo stand VibesOut allo Startup Showcase del Web Summit, con il cartello Alpha A2-25" style="object-position:50% 50%" loading="lazy"><figcaption>Lo stand · A2-25</figcaption></figure>
+      <figure class="item polaroid pinned pol-sm" style="left:41%;top:980px;--r:-2deg;--pc:#2E9E6B;width:200px;margin:0"><img src="/web-summit-4.webp" alt="Lo schermo dello stand VibesOut con la scritta Ask VibesAI. It knows." style="object-position:40% 50%" loading="lazy"><figcaption>Ask VibesAI. It knows.</figcaption></figure>
+      <figure class="item polaroid pinned pol-sm" style="left:70%;top:1005px;--r:3.5deg;--pc:#F2B705;width:200px;margin:0"><img src="/web-summit-2.webp" alt="Danilo Mastropaolo parla con due visitatrici allo stand al Web Summit" style="object-position:50% 30%" loading="lazy"><figcaption>Due chiacchiere allo stand</figcaption></figure>
 
       <p class="desk-hint">la mia scrivania è sempre in disordine — riordinala tu spostando tutto (tranne il badge, quello penzola e basta ;)</p>
     </div>
@@ -422,6 +432,8 @@ const PAGE_HTML = `
 </main>
 `;
 
+const PAGE_HTML = localizeHtml(PAGE_HTML_SRC, PAGE_EN);
+
 export function App() {
   const initializedRef = useRef(false);
   const [mounts, setMounts] = useState<{
@@ -435,6 +447,7 @@ export function App() {
     if (initializedRef.current) return;
     initializedRef.current = true;
     initRestyleEngine();
+    document.getElementById('langBtn')?.addEventListener('click', switchLang);
     setMounts({
       stack: document.getElementById('gsapStackMount'),
       badge: document.getElementById('eventBadgeMount'),
@@ -447,7 +460,7 @@ export function App() {
     <>
       <div dangerouslySetInnerHTML={{ __html: PAGE_HTML }} />
       {mounts.stack && createPortal(<GsapStackSection />, mounts.stack)}
-      {mounts.folders && createPortal(<SafeBoundary><ProjectsFolders /></SafeBoundary>, mounts.folders)}
+      {mounts.folders && createPortal(<SafeBoundary><ProjectsBinder /></SafeBoundary>, mounts.folders)}
       {mounts.badge &&
         createPortal(
           <SafeBoundary>

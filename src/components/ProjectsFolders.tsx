@@ -14,6 +14,7 @@ interface Site {
 
 const SITES: Site[] = [
   { name: 'VibesOut', url: 'vibesout.com', href: 'https://vibesout.com', img: '/projects/vibesout.webp', kind: 'Startup · App & Web', color: '#D0FF71' },
+  { name: 'MoPass', url: 'mopass.app', href: 'https://mopass.app', img: '/projects/mopass.webp', kind: 'Mobilità & VibesRide · Web App', color: '#BDEBC0' },
   { name: 'Tropical On Tour', url: 'tropicalontour.com', href: 'https://tropicalontour.com/', img: '/projects/tropicalontour.webp', kind: 'Travel & Events · Web', color: '#FFB84D' },
   { name: 'Dottor Di Fonza', url: 'dottordifonza.com', href: 'https://dottordifonza.com', img: '/projects/dottordifonza.webp', kind: 'Fitness & Longevity · Web', color: '#7DD3C0' },
   { name: 'Budokan Karate', url: 'karatecampobasso.it', href: 'https://karatecampobasso.it/', img: '/projects/budokan.webp', kind: 'Gestionale & CMS · Web', color: '#FF8A5B' },

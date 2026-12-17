@@ -1,3 +1,4 @@
+import { T } from '../i18n/site';
 import { useEffect, useState } from 'react';
 // @ts-expect-error JSX component from @react-bits/Lanyard-JS-CSS
 import Lanyard from './Lanyard';
@@ -109,7 +110,7 @@ function makeBadgeDataUrls(photo?: HTMLImageElement): { front: string; back: str
   b.fillText('VIBESOUT', 384, 480);
   b.fillStyle = '#FFF8EC';
   b.font = '600 28px "Geist", system-ui, sans-serif';
-  b.fillText('Il social layer degli eventi reali', 384, 540);
+  b.fillText(T('Il social layer degli eventi reali', 'The social layer for real-world events'), 384, 540);
   b.fillStyle = '#38BDF8';
   b.font = '700 26px ui-monospace, monospace';
   b.fillText('vibesout.com', 384, 610);
